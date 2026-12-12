@@ -1,30 +1,37 @@
-#' Statistics for Shewhart control charts
+#' Statistics for Shewhart and alternative control charts
 #'
-#' Calculate statistics that can be used to produce X-bar charts, p-charts, and u-charts. This includes
-#' producing means for center lines, 3-sigma upper and lower control limits. Users can also calculate
-#' values before and after an intervention to see if a change in the control process happened. Values are
-#' returned in a data frame.
+#' Calculate statistics that can be used to produce X-bar charts, p-charts, u-charts, cumulative sum charts,
+#' and exponentially weighted moving average charts. This includes producing means for center lines, upper
+#' and lower control limits. Users can also calculate values before and after an intervention to see if a
+#' change in the control process happened. Values are returned in a data frame.
 #'
 #' @param x character outcome variable in X bar charts or numerator variable name for u-charts or p-charts (when p-chart data is aggregated).
 #' @param y character variable name for u-charts or p-charts (when p-chart data is aggregated). When y is present, it becomes the
 #' denominator for a rate calculated as x/y. Default is NULL.
 #' @param time time variable name.
 #' @param data name of data frame object.
-#' @param type indicate what type of control chart is needed. Options for the X-bar, p-, and u-charts should be listed as
-#' 'x', 'p', and 'u'. The 'u' chart (and p-chart when y is present, e.g., y='denominator') is a ratio of x:y, therefore both
-#' x and y column names are required. Default is the 'x' chart.
-#' @param n.equal whether there are or we assume equal subgroup (sample) sizes. If n.equal=TRUE, control limits are calculated using the overall
-#' mean n value. If n.equal=FALSE, control limits are based on each subgroup's sample size. Default is TRUE.
+#' @param type indicate what type of control chart is needed. Options for the X-bar chart, p-chart, u-chart, cumulative sum chart, and
+#' exponentially weighted moving average chart should be listed as 'x', 'p', 'u', 'cs', and 'e'. The 'u' chart (and p-chart when y is
+#' present, e.g., y='denominator') is a ratio of x:y, therefore both x and y column names are required. Default is the 'x' chart.
+#' @param n.equal whether there are or we assume equal subgroup (sample) sizes for X-bar, p-, and u-charts (i.e., CS and EWMA use standard errors).
+#' If n.equal=TRUE, control limits are calculated using the overall mean n value. If n.equal=FALSE, control limits are based on each subgroup's
+#' sample size. Default is TRUE.
 #' @param intervention a single numeric value for the time when an intervention begins (e.g., intervention=25;
 #' intervention begins on the 25th day). Separate means and control limits are calculated pre- and post-intervention.
 #' Default is NULL.
 #' @param subset an expression defining a subset of the observations to use in the grouping. The default
 #' is NULL, thereby using all observations. Specify, for example, data$hospital == "NY" or c(1:100,200:300) respectively to
 #' use just those observations.
+#' @param std numeric vector that represents the number of standard deviations or standard errors (i.e., SEs or 'h' for cumulative sum charts) used to create limits.
+#' The default is 3 for X-bar, p, u, and exponentially weighted moving average charts and 5 for cumulative sum charts.
+#' @param slack numeric vector for the noise or normal variation allowed for for cumulative sum (CS) charts. It is often referred to as 'k' and is sometimes calculated as std/2.
+#' @param lambda numeric vector, 0 < lambda <= 1, that indicates the level of impact of past and recent data for exponentially weighted moving average charts.
+#' Larger numbers place more weight on the most recent data while lower numbers allow influence from earlier data. The default is 0.2, generally appropriate for detecting moderate
+#' shifts in the process mean.
 #'
-#' @return data frame of control chart statistics for X-bar charts, p-charts, and u-charts. Includes means,
-#' standard deviations, and 3-sigma upper and lower control limit values.
-#' @importFrom stats sd
+#' @return data frame of control chart statistics for X-bar charts, p-charts, u-charts, cumulative sum charts, and exponentially weighted moving average charts. Includes means,
+#' standard deviations, and upper and lower control limit values.
+#' @importFrom stats sd integrate weighted.mean
 #' @export
 #'
 #' @seealso [plot.control()] for a plot of the 'control' class object.
@@ -54,11 +61,11 @@
 #' print(spc_u) # get data frame output
 
 
-control <- function(x, y=NULL, time, data, type="x", subset=NULL,
-                    n.equal=TRUE, intervention=NULL) {
+control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
+                    intervention=NULL, std=NULL, slack=NULL, lambda=NULL) {
 
-  if( !type %in% c("x","u","p")) {
-    stop("Error: Expecting only 'x', 'p', or 'u' for X-charts, p-charts, or u-charts.")
+  if( !type %in% c("x","u","p", "cs", "e")) {
+    stop("Error: Expecting only 'x', 'p', 'u', 'cs', or 'e' for X-charts, p-charts, u-charts, cumulative sum charts, or exponentially weighted moving averages charts.")
   }
   if(type == "x" ) {
     if(!is.null(y)) {
@@ -107,9 +114,41 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL,
   } else {
     int_type <- ""
   }
+  #Types for cumulative sum and ewma
+  if(type %in% c("cs", "e") ) {
+    rate_type <- ""
+    int_type <- ""
+  }
+
 #Create the control analysis type
   contype <- paste0(type, rate_type, int_type)
 
+  #Get standard deviation/error if it is NULL
+  #cumulative sum will pick it up in fncCUSUM
+  if(type %in% c("x", "p", "u", "e")) {
+    if(!is.null(std)) {
+    std <- std
+  } else {
+    std <- 3
+  }
+}
+
+  #Set defaults for slack and sigma
+  if(type == "cs") {
+    if(!is.null(slack)) {
+    slack <- slack
+  } else {
+    slack <- 0.5
+  }
+  }
+
+  if(type == "cs") {
+    if(!is.null(std)) {
+    std <- std
+  } else {
+    std <- 5
+  }
+}
   #####################################
   ## Function to get spc C4 constant ##
   #####################################
@@ -152,7 +191,7 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL,
       if(n.equal == FALSE) {
         agr_df$N <- agr_df$agr_n
       }
-      agr_df$MOC <- 3 * ((agr_df$SD/agr_df$c4) / sqrt(agr_df$N))
+      agr_df$MOC <- std * ((agr_df$SD/agr_df$c4) / sqrt(agr_df$N))
       agr_df$Mean <- mean(agr_df$agr_m)
       agr_df$LCL <- agr_df$Mean - agr_df$MOC
       agr_df$LCL <- ifelse(agr_df$LCL <= 0, 0, agr_df$LCL)
@@ -170,7 +209,7 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL,
       }
       agr_df$Mean <- sum(agr_df$agr_sum)/sum(agr_df$N)
       agr_df$SD <- sqrt((agr_df$Mean*(1-agr_df$Mean))/agr_df$N )
-      agr_df$MOC <- 3 * agr_df$SD
+      agr_df$MOC <- std * agr_df$SD
       agr_df$LCL <- agr_df$Mean - agr_df$MOC
       agr_df$LCL <- ifelse(agr_df$LCL <= 0, 0, agr_df$LCL)
       agr_df$UCL <- agr_df$Mean + agr_df$MOC
@@ -232,7 +271,7 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL,
       }
       agr_df$Mean <- sum(agr_df$agr_sum)/sum(agr_df$N)
       agr_df$SD <- sqrt(agr_df$Mean/agr_df$N)
-      agr_df$MOC <- 3 * agr_df$SD
+      agr_df$MOC <- std * agr_df$SD
       agr_df$LCL <- agr_df$Mean - agr_df$MOC
       agr_df$LCL <- ifelse(agr_df$LCL <= 0, 0, agr_df$LCL)
       agr_df$UCL <- agr_df$Mean + agr_df$MOC
@@ -251,7 +290,7 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL,
       }
       agr_df$Mean <- sum(agr_df$agr_sum)/sum(agr_df$N)
       agr_df$SD <- sqrt((agr_df$Mean*(1-agr_df$Mean))/agr_df$N )
-      agr_df$MOC <- 3 * agr_df$SD
+      agr_df$MOC <- std * agr_df$SD
       agr_df$LCL <- agr_df$Mean - agr_df$MOC
       agr_df$LCL <- ifelse(agr_df$LCL <= 0, 0, agr_df$LCL)
       agr_df$UCL <- agr_df$Mean + agr_df$MOC
@@ -283,6 +322,75 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL,
     agr_df <- rbind(baseline, Post)
     return(agr_df)
   }
+
+  #kermit
+  ####################
+  ## Cumulative Sum ##
+  ####################
+  fncCUSUM <- function(x, group, intervention = NULL, data, slack = NULL,
+                       std = NULL) {
+
+    # Single general formula for d2 valid for all n_val >= 2
+    get_d2 <- function(n_val) {
+      if (n_val < 2) stop("All subgroup sizes must be at least 2.")
+      integrate(function(z) 1 - (1 - pnorm(z))^n_val - pnorm(z)^n_val, -Inf, Inf)$value
+    }
+
+    # 1. Compute per-subgroup statistics directly from long data
+    x_bar <- as.numeric(tapply(data[, x], data[, group], mean, na.rm=TRUE))
+    #R_i   <- as.numeric(tapply(data[, x], group, function(val) diff(range(val))))
+    R_i <- as.numeric(tapply(data[, x], data[, group], function(val) diff(range(val, na.rm = TRUE))))
+    #n_i   <- as.numeric(tapply(data[, x], group, length))
+    n_i   <- as.numeric(tapply(data[, x], data[, group], function(y) sum(!is.na(y))))
+    m     <- length(x_bar)
+
+    # Default to using all data as baseline if no intervention point is supplied
+    baseline_idx <- if (is.null(intervention)) 1:m else 1:(intervention - 1)
+
+    # 2. Sample-size weighted baseline center and pooled range SD estimator
+    center   <- weighted.mean(x_bar[baseline_idx], w = n_i[baseline_idx])
+    d2_base  <- sapply(n_i[baseline_idx], get_d2)
+    df_base  <- n_i[baseline_idx] - 1
+    SD    <- sum((R_i[baseline_idx] / d2_base) * df_base) / sum(df_base)
+
+    # 3. Standardize using each group's specific sample size n_i
+    se <- SD / sqrt(n_i)
+    z  <- (x_bar - center) / se
+
+    # 4. Calculate Upper (C_plus) and Lower (C_minus) CUSUMs
+    k <- slack
+    H <- std
+
+    C_plus  <- numeric(m)
+    C_minus <- numeric(m)
+
+    for (i in 1:m) {
+      if (i == 1) {
+        C_plus[i]  <- max(0, z[i] - k)
+        C_minus[i] <- min(0, z[i] + k)
+      } else {
+        C_plus[i]  <- max(0, C_plus[i - 1] + z[i] - k)
+        C_minus[i] <- min(0, C_minus[i - 1] + z[i] + k)
+      }
+    }
+
+    # Return data
+    cusum_df <- data.frame(group= 1:m, xbar = x_bar, Center.Value= rep(center, m),
+                           R=R_i, agr_n= n_i, agr_se= se, intervention = if(is.null(intervention)) rep(NA, m) else rep(intervention, m),
+                           slack= rep(slack, m), std = rep(std, m), z = z, midpoint= rep(0, m),
+                           Positive= C_plus, Negative= C_minus, LCL = rep(-H, m), UCL =  rep(H, m),
+                           type=rep("cs", m) )
+    colnames(cusum_df)[which(colnames(cusum_df) == "group")] <- group
+    colnames(cusum_df)[which(colnames(cusum_df) == "xbar")] <- x
+    if(any(!is.na(cusum_df$intervention))) {
+      cusum_df$post <- ifelse(cusum_df[, 1] >= cusum_df[, "intervention"], 1, 0)
+    } else {
+      cusum_df$post <- NA
+    }
+    return(cusum_df)
+  }
+
+
   #######################
   ## Run SPC functions ##
   #######################
@@ -298,7 +406,9 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL,
                              n.equal=n.equal, intervention=intervention),
            "ud" = rateSPC(x=x, y=y, time=time, data=data, type=type, n.equal=n.equal),
            "udi" =  rateSPCd(x=x, y=y, time=time, data=data, type=type,
-                             n.equal=n.equal, intervention=intervention)
+                             n.equal=n.equal, intervention=intervention),
+           "cs" =  fncCUSUM(x=x, group=time, intervention=intervention, data=data,
+                            slack=slack, std=std)
     )
   #change column names time and agr_m to actual names
   colnames(spc)[which(colnames(spc) %in% c("time","agr_m"))] <- c(time, x )
