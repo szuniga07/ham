@@ -45,9 +45,11 @@ intervention begins on the 25th day). Separate means and control limits are calc
 Default is NULL.}
 
 \item{std}{numeric vector that represents the number of standard deviations or standard errors (i.e., SEs or 'h' for cumulative sum charts) used to create limits.
-The default is 3 for X-bar, p, u, and exponentially weighted moving average charts and 5 for cumulative sum charts.}
+For example, when std= 3, the limits range from -3 to 3 standard deviations around the mean. The default is 3 for X-bar, p, u, and exponentially weighted moving
+average charts and 5 for cumulative sum charts.}
 
-\item{slack}{numeric vector for the noise or normal variation allowed for for cumulative sum (CS) charts. It is often referred to as 'k' and is sometimes calculated as std/2.}
+\item{slack}{numeric vector for the noise or normal variation allowed for cumulative sum (CS) charts. Slack is the allowable variation above and below 0. For example, slack= 0.5
+gives a range of -0.5 to 0.5 standard errors (i.e., width is 1 SE). It is often referred to as 'k' and is sometimes calculated as std/2.}
 
 \item{lambda}{numeric vector, 0 < lambda <= 1, that indicates the level of impact of past and recent data for exponentially weighted moving average charts.
 Larger numbers place more weight on the most recent data while lower numbers allow influence from earlier data. The default is 0.2, generally appropriate for detecting moderate

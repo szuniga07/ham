@@ -23,8 +23,10 @@
 #' is NULL, thereby using all observations. Specify, for example, data$hospital == "NY" or c(1:100,200:300) respectively to
 #' use just those observations.
 #' @param std numeric vector that represents the number of standard deviations or standard errors (i.e., SEs or 'h' for cumulative sum charts) used to create limits.
-#' The default is 3 for X-bar, p, u, and exponentially weighted moving average charts and 5 for cumulative sum charts.
-#' @param slack numeric vector for the noise or normal variation allowed for for cumulative sum (CS) charts. It is often referred to as 'k' and is sometimes calculated as std/2.
+#' For example, when std= 3, the limits range from -3 to 3 standard deviations around the mean. The default is 3 for X-bar, p, u, and exponentially weighted moving
+#' average charts and 5 for cumulative sum charts.
+#' @param slack numeric vector for the noise or normal variation allowed for cumulative sum (CS) charts. Slack is the allowable variation above and below 0. For example, slack= 0.5
+#' gives a range of -0.5 to 0.5 standard errors (i.e., width is 1 SE). It is often referred to as 'k' and is sometimes calculated as std/2.
 #' @param lambda numeric vector, 0 < lambda <= 1, that indicates the level of impact of past and recent data for exponentially weighted moving average charts.
 #' Larger numbers place more weight on the most recent data while lower numbers allow influence from earlier data. The default is 0.2, generally appropriate for detecting moderate
 #' shifts in the process mean.
@@ -77,9 +79,11 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
       stop("Error: Expecting that y argument has a character vector variable name listed for u-charts.")
     }
   }
+  if(type %in% c("x","p","u") ) {
   if(min(data[, x], na.rm=TRUE) < 0) {
     stop("Error: Expecting x values that are not negative, i.e., x >= 0.")
   }
+}
   #Too many interventions
   if(!is.null(intervention)) {
     if(length(intervention) != 1) {
@@ -323,7 +327,6 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
     return(agr_df)
   }
 
-  #kermit
   ####################
   ## Cumulative Sum ##
   ####################
@@ -336,57 +339,75 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
       integrate(function(z) 1 - (1 - pnorm(z))^n_val - pnorm(z)^n_val, -Inf, Inf)$value
     }
 
-    # 1. Compute per-subgroup statistics directly from long data
-    x_bar <- as.numeric(tapply(data[, x], data[, group], mean, na.rm=TRUE))
-    #R_i   <- as.numeric(tapply(data[, x], group, function(val) diff(range(val))))
-    R_i <- as.numeric(tapply(data[, x], data[, group], function(val) diff(range(val, na.rm = TRUE))))
-    #n_i   <- as.numeric(tapply(data[, x], group, length))
-    n_i   <- as.numeric(tapply(data[, x], data[, group], function(y) sum(!is.na(y))))
-    m     <- length(x_bar)
+    # 1. subgroup statistics
+    x_bar    <- as.numeric(tapply(data[, x], data[, group], mean, na.rm = TRUE))
+    R_i      <- as.numeric(tapply(data[, x], data[, group], function(val) diff(range(val, na.rm = TRUE))))
+    n_i      <- as.numeric(tapply(data[, x], data[, group], function(y) sum(!is.na(y))))
+    grp_vals <- sort(unique(data[, group]))
+    m        <- length(x_bar)
 
-    # Default to using all data as baseline if no intervention point is supplied
-    baseline_idx <- if (is.null(intervention)) 1:m else 1:(intervention - 1)
+    # Locate the row index matching the intervention group value
+    int_idx <- if (!is.null(intervention)) match(intervention, grp_vals) else NA
+    if (!is.null(intervention) && is.na(int_idx)) {
+      stop("The specified intervention value was not found in the group column.")
+    }
 
-    # 2. Sample-size weighted baseline center and pooled range SD estimator
-    center   <- weighted.mean(x_bar[baseline_idx], w = n_i[baseline_idx])
-    d2_base  <- sapply(n_i[baseline_idx], get_d2)
-    df_base  <- n_i[baseline_idx] - 1
-    SD    <- sum((R_i[baseline_idx] / d2_base) * df_base) / sum(df_base)
+    # Split indices into independent phases
+    if (is.null(intervention) || int_idx == 1) {
+      phases <- list(1:m)
+    } else {
+      phases <- list(1:(int_idx - 1), int_idx:m)
+    }
 
-    # 3. Standardize using each group's specific sample size n_i
-    se <- SD / sqrt(n_i)
-    z  <- (x_bar - center) / se
+    # output vectors
+    center_vec <- numeric(m)
+    se         <- numeric(m)
+    z          <- numeric(m)
+    C_plus     <- numeric(m)
+    C_minus    <- numeric(m)
 
-    # 4. Calculate Upper (C_plus) and Lower (C_minus) CUSUMs
     k <- slack
     H <- std
 
-    C_plus  <- numeric(m)
-    C_minus <- numeric(m)
+    # 2. Calculate independent center, SD, z, and CUSUMs for each phase
+    for (idx in phases) {
+      c_val  <- weighted.mean(x_bar[idx], w = n_i[idx])
+      d2_val <- sapply(n_i[idx], get_d2)
+      df_val <- n_i[idx] - 1
+      sd_val <- sum((R_i[idx] / d2_val) * df_val) / sum(df_val)
 
-    for (i in 1:m) {
-      if (i == 1) {
-        C_plus[i]  <- max(0, z[i] - k)
-        C_minus[i] <- min(0, z[i] + k)
-      } else {
-        C_plus[i]  <- max(0, C_plus[i - 1] + z[i] - k)
-        C_minus[i] <- min(0, C_minus[i - 1] + z[i] + k)
+      center_vec[idx] <- c_val
+      se[idx]         <- sd_val / sqrt(n_i[idx])
+      z[idx]          <- (x_bar[idx] - c_val) / se[idx]
+
+      for (j in seq_along(idx)) {
+        i <- idx[j]
+        if (j == 1) {
+          C_plus[i]  <- max(0, z[i] - k)
+          C_minus[i] <- min(0, z[i] + k)
+        } else {
+          C_plus[i]  <- max(0, C_plus[i - 1] + z[i] - k)
+          C_minus[i] <- min(0, C_minus[i - 1] + z[i] + k)
+        }
       }
     }
 
-    # Return data
-    cusum_df <- data.frame(group= 1:m, xbar = x_bar, Center.Value= rep(center, m),
-                           R=R_i, agr_n= n_i, agr_se= se, intervention = if(is.null(intervention)) rep(NA, m) else rep(intervention, m),
-                           slack= rep(slack, m), std = rep(std, m), z = z, midpoint= rep(0, m),
-                           Positive= C_plus, Negative= C_minus, LCL = rep(-H, m), UCL =  rep(H, m),
-                           type=rep("cs", m) )
+    # 3. output data frame
+    cusum_df <- data.frame(group= grp_vals, xbar= x_bar, Center.Value = center_vec,
+                           R= R_i, agr_n= n_i, agr_se= se,
+                           intervention= if (is.null(intervention)) rep(NA, m) else rep(intervention, m),
+                           slack= rep(slack, m), std= rep(std, m), z= z,
+                           midpoint= rep(0, m), Positive= C_plus, Negative= C_minus,
+                           LCL= rep(-H, m), UCL= rep(H, m), type= rep("cs", m) )
+    # create change some column names
     colnames(cusum_df)[which(colnames(cusum_df) == "group")] <- group
-    colnames(cusum_df)[which(colnames(cusum_df) == "xbar")] <- x
-    if(any(!is.na(cusum_df$intervention))) {
+    colnames(cusum_df)[which(colnames(cusum_df) == "xbar")]  <- x
+    if (any(!is.na(cusum_df$intervention))) {
       cusum_df$post <- ifelse(cusum_df[, 1] >= cusum_df[, "intervention"], 1, 0)
     } else {
       cusum_df$post <- NA
     }
+
     return(cusum_df)
   }
 
