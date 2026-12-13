@@ -397,7 +397,7 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
                            R= R_i, agr_n= n_i, agr_se= se,
                            intervention= if (is.null(intervention)) rep(NA, m) else rep(intervention, m),
                            slack= rep(slack, m), std= rep(std, m), z= z,
-                           midpoint= rep(0, m), Positive= C_plus, Negative= C_minus,
+                           Mean= rep(0, m), High.Value= C_plus, Low.Value= C_minus,
                            LCL= rep(-H, m), UCL= rep(H, m), type= rep("cs", m) )
     # create change some column names
     colnames(cusum_df)[which(colnames(cusum_df) == "group")] <- group

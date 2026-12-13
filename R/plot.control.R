@@ -117,6 +117,12 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
     if(chart_type == "u") {
       main_title <- "u-Chart"
     }
+    if(chart_type == "cs") {
+      main_title <- "Cumulative Sum Chart"
+    }
+    if(chart_type == "e") {
+      main_title <- "Exponentially Weighted Moving Averages Chart"
+    }
   } else{
     main_title <- main
   }
@@ -188,6 +194,7 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
   ## Trend line arrows ##
   #######################
   #Get model formula
+  if (any(x$type %in% c("x", "p", "u"))) {
   mod_fmla <- as.formula(paste(paste0(colnames(x)[2], "~"),
                      paste(colnames(x)[1])))
   #Double models if there is an intervention
@@ -215,11 +222,26 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
     y_start[[1]] <- predict(spcmodel[[1]], newdata = x_start[1])
     y_end[[1]] <- predict(spcmodel[[1]], newdata = x_end[1])
   }
+  }
 
   #############################
   ## Shewhart control charts ##
   #############################
-  plot(rep(x[, 1], 3), c(x[, 2],x[,"LCL"],x[,"UCL"]), type="n", main=main_title,
+  #kermit
+#  plot( rep(x[, 1], 3), c(x[, 2],x[,"LCL"],x[,"UCL"]) ,
+#  plot( if (any(x$type == "cs")) data.frame(data.frame(rep(x[, 1], 4), c(x[, "Low.Value"], x[, "High.Value"], x[,"LCL"], x[,"UCL"]))) else rep(x[, 1], 3), c(x[, 2],x[,"LCL"],x[,"UCL"]),
+  plot( x = if (any(x$type == "cs")) {
+    data.frame(
+      rep(x[, 1], 4),
+      c(x[, "Low.Value"], x[, "High.Value"], x[, "LCL"], x[, "UCL"])
+    )
+  } else {
+    data.frame(
+      rep(x[, 1], 3),
+      c(x[, 2], x[, "LCL"], x[, "UCL"])
+    )
+  },
+       type="n", main=main_title,
        xlab= xlab, ylab=ylab, xlim=xlim, ylim=ylim, cex=cex, cex.axis=cex.axis,
        cex.lab=cex.lab, cex.main=cex.main, axes=FALSE)
   #Control limit lines
@@ -228,12 +250,27 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
   #center line
   lines(x[, 1], x$Mean, col=lcol[1], lwd=lwd)
   #Just the lines of the "lines and points" portion
-  lines(x[, 1], x[, 2], type="c", col= "black", lwd=lwd)
+  if (any(x$type == "cs")) {
+    lines(x[, 1], x[, "LCL"], type="c", col= "black", lwd=lwd)
+    lines(x[, 1], x[, "UCL"], type="c", col= "black", lwd=lwd)
+    } else {
+      lines(x[, 1], x[, 2], type="c", col= "black", lwd=lwd)
+  }
   # overlay with colored points
+  if (any(x$type == "cs")) {
+    points(x[, 1], x[, "Low.Value"], cex=cex,
+           pch= ifelse(x[, "Low.Value"] < x$LCL | x[, "Low.Value"] > x$UCL, 15, 19),
+           col= ifelse(x[, "Low.Value"] < x$LCL | x[, "Low.Value"] > x$UCL, lcol[2], "black")  )
+    points(x[, 1], x[, "High.Value"], cex=cex,
+           pch= ifelse(x[, "High.Value"] < x$LCL | x[, "High.Value"] > x$UCL, 15, 19),
+           col= ifelse(x[, "High.Value"] < x$LCL | x[, "High.Value"] > x$UCL, lcol[2], "black")  )
+  } else {
   points(x[, 1], x[, 2], cex=cex,
          pch= ifelse(x[, 2] < x$LCL | x[, 2] > x$UCL, 15, 19),
          col= ifelse(x[, 2] < x$LCL | x[, 2] > x$UCL, lcol[2], "black")  )
+  }
   #Add intervention line
+  #kermit
   if(has_intervention == TRUE) {
     abline(v=intervention_time, lty=1, lwd=lwd, col=icol)
     text(intervention_time, intervention_y_vals[which.max(intervention_y_vals)],
@@ -254,7 +291,8 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
     }
   }
   # Add the line with an arrow
-  if(trend == TRUE) {
+#  if (trend == TRUE && x$type %in% c("x", "p", "u")) {
+  if (any(trend == TRUE & x$type %in% c("x", "p", "u"))) {
     if(has_intervention == TRUE) {
     for(i in 1:2) {
       arrows(x0 = x_start[[i]], y0 = y_start[[i]],
