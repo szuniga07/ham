@@ -67,7 +67,7 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
                     intervention=NULL, std=NULL, slack=NULL, lambda=NULL) {
 
   if( !type %in% c("x","u","p", "cs", "e")) {
-    stop("Error: Expecting only 'x', 'p', 'u', 'cs', or 'e' for X-charts, p-charts, u-charts, cumulative sum charts, or exponentially weighted moving averages charts.")
+    stop("Error: Expecting only 'x', 'p', 'u', 'cs', or 'e' for X-charts, p-charts, u-charts, cumulative sum charts, or exponentially weighted moving average charts.")
   }
   if(type == "x" ) {
     if(!is.null(y)) {

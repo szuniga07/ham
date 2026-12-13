@@ -121,7 +121,7 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
       main_title <- "Cumulative Sum Chart"
     }
     if(chart_type == "e") {
-      main_title <- "Exponentially Weighted Moving Averages Chart"
+      main_title <- "Exponentially Weighted Moving Average Chart"
     }
   } else{
     main_title <- main
@@ -227,9 +227,6 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
   #############################
   ## Shewhart control charts ##
   #############################
-  #kermit
-#  plot( rep(x[, 1], 3), c(x[, 2],x[,"LCL"],x[,"UCL"]) ,
-#  plot( if (any(x$type == "cs")) data.frame(data.frame(rep(x[, 1], 4), c(x[, "Low.Value"], x[, "High.Value"], x[,"LCL"], x[,"UCL"]))) else rep(x[, 1], 3), c(x[, 2],x[,"LCL"],x[,"UCL"]),
   plot( x = if (any(x$type == "cs")) {
     data.frame(
       rep(x[, 1], 4),
@@ -240,8 +237,7 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
       rep(x[, 1], 3),
       c(x[, 2], x[, "LCL"], x[, "UCL"])
     )
-  },
-       type="n", main=main_title,
+  }, type="n", main=main_title,
        xlab= xlab, ylab=ylab, xlim=xlim, ylim=ylim, cex=cex, cex.axis=cex.axis,
        cex.lab=cex.lab, cex.main=cex.main, axes=FALSE)
   #Control limit lines
@@ -251,8 +247,8 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
   lines(x[, 1], x$Mean, col=lcol[1], lwd=lwd)
   #Just the lines of the "lines and points" portion
   if (any(x$type == "cs")) {
-    lines(x[, 1], x[, "LCL"], type="c", col= "black", lwd=lwd)
-    lines(x[, 1], x[, "UCL"], type="c", col= "black", lwd=lwd)
+    lines(x[, 1], x[, "Low.Value"], type="c", col= "black", lwd=lwd)
+    lines(x[, 1], x[, "High.Value"], type="c", col= "black", lwd=lwd)
     } else {
       lines(x[, 1], x[, 2], type="c", col= "black", lwd=lwd)
   }
@@ -270,7 +266,6 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
          col= ifelse(x[, 2] < x$LCL | x[, 2] > x$UCL, lcol[2], "black")  )
   }
   #Add intervention line
-  #kermit
   if(has_intervention == TRUE) {
     abline(v=intervention_time, lty=1, lwd=lwd, col=icol)
     text(intervention_time, intervention_y_vals[which.max(intervention_y_vals)],
@@ -291,7 +286,6 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
     }
   }
   # Add the line with an arrow
-#  if (trend == TRUE && x$type %in% c("x", "p", "u")) {
   if (any(trend == TRUE & x$type %in% c("x", "p", "u"))) {
     if(has_intervention == TRUE) {
     for(i in 1:2) {
@@ -338,11 +332,19 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
       axis(4, cex.axis=cex.axis, at= c(tail(x$LCL, 1), tail(x$Mean, 1), tail(x$UCL, 1)),
            labels= c("LCL", expression(bar(p)), "UCL"), las=1, tick = F, line=-.6)
     }
-    if(chart_type == "u") {
-      axis(4, cex.axis=cex.axis, at= c(tail(x$LCL, 1), tail(x$Mean, 1), tail(x$UCL, 1)),
-           labels= c("LCL", expression(bar(u)), "UCL"), las=1, tick = F, line=-.6)
-    }
-    box()
+  if(chart_type == "u") {
+    axis(4, cex.axis=cex.axis, at= c(tail(x$LCL, 1), tail(x$Mean, 1), tail(x$UCL, 1)),
+         labels= c("LCL", expression(bar(u)), "UCL"), las=1, tick = F, line=-.6)
+  }
+  if(chart_type == "cs") {
+    axis(4, cex.axis=cex.axis, at= c(tail(x$LCL, 1), tail(x$Mean, 1), tail(x$UCL, 1)),
+         labels= c("LCL", "0", "UCL"), las=1, tick = F, line=-.6)
+  }
+  if(chart_type == "e") {
+    axis(4, cex.axis=cex.axis, at= c(tail(x$LCL, 1), tail(x$Mean, 1), tail(x$UCL, 1)),
+         labels= c("LCL", expression(bar(X)), "UCL"), las=1, tick = F, line=-.6)
+  }
+  box()
 
 } #end of function
 
