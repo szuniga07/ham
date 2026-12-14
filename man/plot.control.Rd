@@ -94,7 +94,7 @@ Default is 2.}
 \item{...}{additional arguments.}
 }
 \value{
-plot of Shewhart control charts: X-bar charts, p-charts, and u-charts with 3-sigma control limits.
+plot of Shewhart and alternative control charts: X-bar charts, p-charts, u-charts, cumulative sum charts, and exponentially weighted moving average charts.
 }
 \description{
 Graph X-bar charts, p-charts, and u-charts. This includes
@@ -125,6 +125,14 @@ col=c("green","dodgerblue"), trend=TRUE, trcol="red", x.axis=c((1:41+12)), round
 y.axis=seq(min(c(spc_u[,2],spc_u$LCL))*1000, max(c(spc_u[,2],spc_u$UCL))*1000, length.out=10),
 xlab="Months (starting at year 2)", icol="gray", lwd=2, cex=2,
 cex.axis=1.1, cex.main=1.25, cex.text=1.25)
+
+# cumulative sum chart for hospital survey scores
+spc_cs <- control(x="survey", time="month", data=hosprog, type="cs", std=5, slack=.5)
+plot(spc_cs)
+
+# exponentially weighted moving average chart for hospital survey scores
+spc_e <- control(x="survey", time="month", data=hosprog, type="e", std=5, lambda=.2)
+plot(spc_e)
 }
 \references{
 Ryan, T. (2011). Statistical Methods for Quality Improvement, Third Edition.

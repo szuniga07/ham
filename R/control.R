@@ -10,7 +10,7 @@
 #' denominator for a rate calculated as x/y. Default is NULL.
 #' @param time time variable name.
 #' @param data name of data frame object.
-#' @param type indicate what type of control chart is needed. Options for the X-bar chart, p-chart, u-chart, cumulative sum chart, and
+#' @param type character vector that indicates what type of control chart is needed. Options for the X-bar chart, p-chart, u-chart, cumulative sum chart, and
 #' exponentially weighted moving average chart should be listed as 'x', 'p', 'u', 'cs', and 'e'. The 'u' chart (and p-chart when y is
 #' present, e.g., y='denominator') is a ratio of x:y, therefore both x and y column names are required. Default is the 'x' chart.
 #' @param n.equal whether there are or we assume equal subgroup (sample) sizes for X-bar, p-, and u-charts (i.e., CS and EWMA use standard errors).
@@ -61,6 +61,15 @@
 #' spc_u <- control(x="HAI", y="PatientDays", time="Month", data=infections,
 #' type="u", n.equal=FALSE, intervention=22)
 #' print(spc_u) # get data frame output
+#'
+#' # cumulative sum chart for hospital survey scores
+#' spc_cs <- control(x="survey", time="month", data=hosprog, type="cs", std=5, slack=.5)
+#' print(spc_cs)
+#'
+#' # exponentially weighted moving average chart for hospital survey scores
+#' spc_e <- control(x="survey", time="month", data=hosprog, type="e", std=5, lambda=.2)
+#' print(spc_e)
+
 
 
 control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
@@ -399,16 +408,127 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
                            slack= rep(slack, m), std= rep(std, m), z= z,
                            Mean= rep(0, m), High.Value= C_plus, Low.Value= C_minus,
                            LCL= rep(-H, m), UCL= rep(H, m), type= rep("cs", m) )
-    # create change some column names
+    # create and change some column names
     colnames(cusum_df)[which(colnames(cusum_df) == "group")] <- group
     colnames(cusum_df)[which(colnames(cusum_df) == "xbar")]  <- x
     if (any(!is.na(cusum_df$intervention))) {
       cusum_df$post <- ifelse(cusum_df[, 1] >= cusum_df[, "intervention"], 1, 0)
     } else {
-      cusum_df$post <- NA
+      cusum_df$post <- 0
     }
 
     return(cusum_df)
+  }
+
+  ###########################################
+  ## Exponentially Weighted Moving Average ##
+  ###########################################
+  fncEWMA <- function(x, group = NULL, intervention = NULL, data,
+                      std = NULL, lambda = NULL) {
+    # 1. Input validation and data extraction
+    if (!is.data.frame(data)) {
+      stop("`data` must be a data frame.")
+    }
+
+    if (!is.character(x) || length(x) != 1 || !(x %in% names(data))) {
+      stop("`x` must be a character string naming a column in `data`.")
+    }
+
+    raw_data <- data[[x]]
+    if (!is.numeric(raw_data)) {
+      stop("The specified column `x` must be numeric.")
+    }
+
+    if (is.null(std)) std <- 3
+    if (is.null(lambda)) lambda <- 0.2
+
+    get_d2 <- function(n_val) {
+      integrate(function(z) 1 - (1 - pnorm(z))^n_val - pnorm(z)^n_val, -Inf, Inf)$value
+    }
+
+    # 2. Aggregate subgroups if `group` is supplied
+    if (!is.null(group)) {
+      grp_col <- data[[group]]
+      if (is.null(grp_col)) {
+        stop("The specified `group` column must exist in `data`.")
+      }
+      process_data <- as.numeric(tapply(raw_data, grp_col, mean, na.rm = TRUE))
+      R_i          <- as.numeric(tapply(raw_data, grp_col, function(v) diff(range(v, na.rm = TRUE))))
+      n_i          <- as.numeric(tapply(raw_data, grp_col, function(v) sum(!is.na(v))))
+      idx_labels   <- sort(unique(grp_col))
+    } else {
+      process_data <- raw_data
+      R_i          <- NULL
+      n_i          <- rep(1, length(process_data))
+      idx_labels   <- seq_along(process_data)
+    }
+
+    n <- length(process_data)
+
+    # 3. Split into Phase I and Phase II at `intervention`
+    if (!is.null(intervention)) {
+      split_pos <- match(intervention, idx_labels)
+      if (is.na(split_pos) || split_pos <= 2 || split_pos > n) {
+        stop("`intervention` must match a group/index with at least 2 points before it.")
+      }
+      phases <- list(1:(split_pos - 1), split_pos:n)
+    } else {
+      phases <- list(1:n)
+    }
+
+    z          <- numeric(n)
+    ucl        <- numeric(n)
+    lcl        <- numeric(n)
+    center_vec <- numeric(n)
+
+    # 4. EWMA parameters and calculations
+    for (idx in phases) {
+      phase_data <- process_data[idx]
+
+      if (!is.null(group)) {
+        center  <- weighted.mean(phase_data, w = n_i[idx])
+        d2_vals <- sapply(n_i[idx], get_d2)
+        std_dev <- mean(R_i[idx] / d2_vals)
+      } else {
+        center  <- mean(phase_data)
+        std_dev <- mean(abs(diff(phase_data))) / (2 / sqrt(pi))
+      }
+
+      center_vec[idx] <- center
+      z_prev <- center
+
+      for (j in seq_along(idx)) {
+        i <- idx[j]
+        z[i]   <- lambda * process_data[i] + (1 - lambda) * z_prev
+        z_prev <- z[i]
+
+        se     <- (std_dev / sqrt(n_i[i])) * sqrt((lambda / (2 - lambda)) * (1 - (1 - lambda)^(2 * j)))
+        ucl[i] <- center + std * se
+        lcl[i] <- center - std * se
+      }
+    }
+
+    # 5. Return results as a clean data frame
+    ewma_df <- data.frame(
+      group          = idx_labels,
+      z              = z,
+      Mean         = center_vec,
+      LCL            = lcl,
+      UCL            = ucl,
+      intervention= if (is.null(intervention)) rep(NA, n) else rep(intervention, n),
+      lambda = rep(lambda, n),
+      type= rep("e", n)
+    )
+    # create and change some column names
+    colnames(ewma_df)[which(colnames(ewma_df) == "group")] <- group
+    colnames(ewma_df)[which(colnames(ewma_df) == "z")]  <- x
+    if (any(!is.na(ewma_df$intervention))) {
+      ewma_df$post <- ifelse(ewma_df[, 1] >= ewma_df[, "intervention"], 1, 0)
+    } else {
+      ewma_df$post <- 0
+    }
+
+    return(ewma_df)
   }
 
 
@@ -429,7 +549,9 @@ control <- function(x, y=NULL, time, data, type="x", subset=NULL, n.equal=TRUE,
            "udi" =  rateSPCd(x=x, y=y, time=time, data=data, type=type,
                              n.equal=n.equal, intervention=intervention),
            "cs" =  fncCUSUM(x=x, group=time, intervention=intervention, data=data,
-                            slack=slack, std=std)
+                            slack=slack, std=std),
+           "e" =  fncEWMA(x=x, group=time, intervention=intervention, data=data,
+                          std=std, lambda=lambda)
     )
   #change column names time and agr_m to actual names
   colnames(spc)[which(colnames(spc) %in% c("time","agr_m"))] <- c(time, x )

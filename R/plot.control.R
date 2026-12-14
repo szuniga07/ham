@@ -39,7 +39,7 @@
 #' Default is 2.
 #' @param ... additional arguments.
 #'
-#' @return plot of Shewhart control charts: X-bar charts, p-charts, and u-charts with 3-sigma control limits.
+#' @return plot of Shewhart and alternative control charts: X-bar charts, p-charts, u-charts, cumulative sum charts, and exponentially weighted moving average charts.
 #' @importFrom graphics lines plot abline points text arrows
 #' @importFrom utils head tail
 #' @importFrom methods is
@@ -75,6 +75,15 @@
 #' y.axis=seq(min(c(spc_u[,2],spc_u$LCL))*1000, max(c(spc_u[,2],spc_u$UCL))*1000, length.out=10),
 #' xlab="Months (starting at year 2)", icol="gray", lwd=2, cex=2,
 #' cex.axis=1.1, cex.main=1.25, cex.text=1.25)
+#'
+#' # cumulative sum chart for hospital survey scores
+#' spc_cs <- control(x="survey", time="month", data=hosprog, type="cs", std=5, slack=.5)
+#' plot(spc_cs)
+#'
+#' # exponentially weighted moving average chart for hospital survey scores
+#' spc_e <- control(x="survey", time="month", data=hosprog, type="e", std=5, lambda=.2)
+#' plot(spc_e)
+
 
 plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, main=NULL, lwd=NULL, col=NULL, iname=NULL,
                          icol="black", trend=FALSE, trcol="gray", tgt=NULL, tgtcol="gray", tpline=NULL, tpcol=NULL, cex=1,
@@ -342,7 +351,7 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
   }
   if(chart_type == "e") {
     axis(4, cex.axis=cex.axis, at= c(tail(x$LCL, 1), tail(x$Mean, 1), tail(x$UCL, 1)),
-         labels= c("LCL", expression(bar(X)), "UCL"), las=1, tick = F, line=-.6)
+         labels= c("LCL", expression(bar(x)[w]), "UCL"), las=1, tick = F, line=-.6)
   }
   box()
 

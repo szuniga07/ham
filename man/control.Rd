@@ -28,7 +28,7 @@ denominator for a rate calculated as x/y. Default is NULL.}
 
 \item{data}{name of data frame object.}
 
-\item{type}{indicate what type of control chart is needed. Options for the X-bar chart, p-chart, u-chart, cumulative sum chart, and
+\item{type}{character vector that indicates what type of control chart is needed. Options for the X-bar chart, p-chart, u-chart, cumulative sum chart, and
 exponentially weighted moving average chart should be listed as 'x', 'p', 'u', 'cs', and 'e'. The 'u' chart (and p-chart when y is
 present, e.g., y='denominator') is a ratio of x:y, therefore both x and y column names are required. Default is the 'x' chart.}
 
@@ -84,6 +84,14 @@ print(spc_p) # get data frame output
 spc_u <- control(x="HAI", y="PatientDays", time="Month", data=infections,
 type="u", n.equal=FALSE, intervention=22)
 print(spc_u) # get data frame output
+
+# cumulative sum chart for hospital survey scores
+spc_cs <- control(x="survey", time="month", data=hosprog, type="cs", std=5, slack=.5)
+print(spc_cs)
+
+# exponentially weighted moving average chart for hospital survey scores
+spc_e <- control(x="survey", time="month", data=hosprog, type="e", std=5, lambda=.2)
+print(spc_e)
 }
 \references{
 Ryan, T. (2011). Statistical Methods for Quality Improvement, Third Edition.
