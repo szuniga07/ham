@@ -36,7 +36,7 @@ present, e.g., y='denominator') is a ratio of x:y, therefore both x and y column
 is NULL, thereby using all observations. Specify, for example, data$hospital == "NY" or c(1:100,200:300) respectively to
 use just those observations.}
 
-\item{n.equal}{whether there are or we assume equal subgroup (sample) sizes for X-bar, p-, and u-charts (i.e., CS and EWMA use standard errors).
+\item{n.equal}{whether there are or we assume equal subgroup (sample) sizes for X-bar, p-, and u-charts (i.e., CS and EWMA use weighted mean averages and standard errors).
 If n.equal=TRUE, control limits are calculated using the overall mean n value. If n.equal=FALSE, control limits are based on each subgroup's
 sample size. Default is TRUE.}
 
@@ -45,15 +45,16 @@ intervention begins on the 25th day). Separate means and control limits are calc
 Default is NULL.}
 
 \item{std}{numeric vector that represents the number of standard deviations or standard errors (i.e., SEs or 'h' for cumulative sum charts) used to create limits.
-For example, when std= 3, the limits range from -3 to 3 standard deviations around the mean. The default is 3 for X-bar, p, u, and exponentially weighted moving
-average charts and 5 for cumulative sum charts.}
+For example, when std= 3, the limits range from -3 to 3 standard deviations around the mean. Default is NULL and if no value is selected, the calculations use std=3 for X-bar, p, u,
+and exponentially weighted moving average charts and std=5 for cumulative sum charts.}
 
 \item{slack}{numeric vector for the noise or normal variation allowed for cumulative sum (CS) charts. Slack is the allowable variation above and below 0. For example, slack= 0.5
-gives a range of -0.5 to 0.5 standard errors (i.e., width is 1 SE). It is often referred to as 'k' and is sometimes calculated as std/2.}
+gives a range of -0.5 to 0.5 standard errors (i.e., width is 1 SE). It is often referred to as 'k' and is is usually selected to be 1/2 of the mean shift that one wishes to detect.
+The usual choice is k=0.5 which is the appropriate choice for detecting a 1-sigma shift. Default is NULL and if no value is selected, calculations are made with k=0.5.}
 
 \item{lambda}{numeric vector, 0 < lambda <= 1, that indicates the level of impact of past and recent data for exponentially weighted moving average charts.
-Larger numbers place more weight on the most recent data while lower numbers allow influence from earlier data. The default is 0.2, generally appropriate for detecting moderate
-shifts in the process mean.}
+Larger numbers place more weight on the most recent data while lower numbers allow influence from earlier data. Default is NULL and if no value is selected, calculations are made with
+lambda=0.25, generally considered appropriate for detecting moderate shifts in the process mean (when std=3; Ryan, 2011).}
 }
 \value{
 data frame of control chart statistics for X-bar charts, p-charts, u-charts, cumulative sum charts, and exponentially weighted moving average charts. Includes means,
@@ -85,12 +86,12 @@ spc_u <- control(x="HAI", y="PatientDays", time="Month", data=infections,
 type="u", n.equal=FALSE, intervention=22)
 print(spc_u) # get data frame output
 
-# cumulative sum chart for hospital survey scores
+# Cumulative Sum chart for hospital survey scores
 spc_cs <- control(x="survey", time="month", data=hosprog, type="cs", std=5, slack=.5)
 print(spc_cs)
 
-# exponentially weighted moving average chart for hospital survey scores
-spc_e <- control(x="survey", time="month", data=hosprog, type="e", std=5, lambda=.2)
+# Exponentially Weighted Moving Average chart for hospital survey scores
+spc_e <- control(x="survey", time="month", data=hosprog, type="e", std=5, lambda=.25)
 print(spc_e)
 }
 \references{

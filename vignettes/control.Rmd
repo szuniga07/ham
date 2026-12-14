@@ -116,3 +116,72 @@ cex.axis=1.1, cex.main=1.25, cex.text=1.25)
 One thing that is helpful in ham's chart options is the ordinary least squares trend line arrows in optional red above. It can show the trend line, especially helpful in out-of-control processes.
 
 <br>
+
+<center>
+# Alternatives to Shewhart Control Charts
+</center>
+
+<br>
+
+The following sections show alternatives to Shewhart control charts. Shewhart control charts work well when assessing large shifts in the mean process but we may have a need to highlight smaller shifts. Ryan (2011) found that the x-bar chart is just as good for detecting large shifts but the cumulative sum chart is better for small sustained shifts (around 1 sigma). Similarly, he described the exponentially weighted moving average chart as having utility in detecting small shifts in the process mean. 
+
+Like the Shewhart control charts, for both the cumulative sum and exponentially weighted moving average control charts, the general idea is to detect an unacceptably high probability of receiving false alarms. Both approaches have additional tuning parameters that Ryan (2011) describes as giving average run lengths equivalent to Shewhart control charts, when detecting 1-sigma shifts. These are the default values used in the control function for both alternative control chart options.
+
+We might wonder which of these 2 alternative approaches to select. One benefit of using the cumulative sum chart is that it is not scale dependent. In other words, these values are standardized with 0 being the center. This allows us to compare our results with other processes. For example, you'll notice the y-axis in the 2 charts below will be centered at 0 (CS) while the other is centered at the mean value of 0.25 (EWMA). 
+
+If we used the 'los' variable in the hosprog data, the CS chart would still be centered at 0 while the EWMA chart would be centered at 4.4. Ultimately, we would want to select that chart that provides the most relevant analysis (e.g., 'std', 'slack', 'lambda'). See pages 296-297 of the Ryan book (2011) to learn more about other differences.  
+
+The following two examples use the randomly generated process control data found in Table 8.1 of Thomas Ryan's 2011 book, 'Statistical Methods for Quality Improvement, 3rd Edition'.
+
+<br>
+
+```{r smqi81}
+smqi81 <- c(1.54, -.09, 1.75, -1.58, .86, .57, 1.17, 1.82,
+           -.89, .21, -1.23, 1.77, -1.88, -.43, -.42, -1.45,
+           -1.85, 2.03, -.64, .31, -2.53, -.59, .6, -.22,
+           -.74, -1.25, -.4, -1.01, 2.10, 1.48, .86, -1.19,
+           .56, 1.78, -.81, .97, -1.53, .99, -2.38, 1.41,
+           .53, -.52, 1.71, .43, -.81, .67, .42, .46,
+           .84, -.71, .27, .93, .22, 1.27, .64, -.83,
+           2.3, -.33, .19, -.38, 2.14, .51, -1.65, -.14,
+           1.03, .3, .55, 1.65, -.9, 1.71, -1.08, .93,
+           1.56, -.7, 2.06, .88, 1.28, .98, 1.29, .81)
+smqi81 <- data.frame(X=smqi81, period=rep(1:20, each=4))
+```
+
+<br>
+
+# 5. Cumulative Sum chart
+
+<br>
+
+Cumulative Sum chart, using the generally accepted std=4.
+
+```{r chartcs1, fig.dim = c(6, 4.5)}
+spc_cs8 <- control(x= "X", time= "period", data=smqi81, intervention = NULL, type= "cs", slack = .5, std = 4)
+plot(spc_cs8)
+```
+
+<br>
+
+We can see that the 7th time period is out-of-process. However, this would not have shown up the same way if we used std=5. Changing std to 4 allows us to detect change sooner but at the cost of potentially more false alarms. 
+
+The classic x-bar chart would have missed a shift this small. It is important to note that we could not use a x-bar chart on data with negative values such as in the smqi81 data.
+
+<br>
+
+# 6. Exponentially Weighted Moving Average chart
+
+<br>
+
+We now use an exponentially weighted moving average chart on the same data.
+
+```{r charte1, fig.dim = c(6, 4.5)}
+spc_e8 <- control(x= "X", time= "period", data=smqi81, intervention = NULL, type= "e", lambda = .25, std = 3)
+plot(spc_e8)
+```
+
+<br>
+
+Above, we see there are no time periods out of process. If we increase lambda to 0.50, for example, it would shift the earlier period's control limits wider. And if we reduce lambda to 0.05, it would shift the last time periods wider. The lambda argument helps us place more emphasis on earlier or later periods by setting control limits to indicate an out-of-process accordingly (e.g., lower lambdas have more narrow limits in the earlier periods than later periods while higher lambdas expand the earlier period limits more rapidly). Reducing the std argument would generally show out-of-process periods sooner.
+

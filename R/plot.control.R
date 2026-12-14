@@ -16,7 +16,8 @@
 #' @param col a 2 element character vector to specify the 1) center line and 2) both control limit colors. Defaults to, if nothing selected, c("blue", "red").
 #' @param iname intervention name text as a single character vector. Defaults to "Intervention" if nothing is selected.
 #' @param icol specify intervention line color as a single character vector. Defaults to "black" if nothing is selected.
-#' @param trend a logical vector that adds an ordinary least squares trend line (i.e., simple linear regression line) when trend=TRUE. Default is FALSE.
+#' @param trend a logical vector that adds an ordinary least squares trend line (i.e., simple linear regression line) when trend=TRUE for X-bar, p-, and u-charts.
+#' Because cumulative sum and exponentially weighted moving average charts reflect 'shifts' in their calculations, trend is not used. Default is FALSE.
 #' @param trcol select a color for the trend line. Default is 'gray'.
 #' @param tgt specify 1 or more values on the y-axis of where to add one or more horizontal target lines. Default is NULL.
 #' @param tgtcol select one or multiple colors for one or multiple target lines. Default is 'gray'.
@@ -76,14 +77,13 @@
 #' xlab="Months (starting at year 2)", icol="gray", lwd=2, cex=2,
 #' cex.axis=1.1, cex.main=1.25, cex.text=1.25)
 #'
-#' # cumulative sum chart for hospital survey scores
+#' # Cumulative Sum chart for hospital survey scores
 #' spc_cs <- control(x="survey", time="month", data=hosprog, type="cs", std=5, slack=.5)
 #' plot(spc_cs)
 #'
-#' # exponentially weighted moving average chart for hospital survey scores
+#' # Exponentially Weighted Moving Average chart for hospital survey scores
 #' spc_e <- control(x="survey", time="month", data=hosprog, type="e", std=5, lambda=.2)
 #' plot(spc_e)
-
 
 plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, main=NULL, lwd=NULL, col=NULL, iname=NULL,
                          icol="black", trend=FALSE, trcol="gray", tgt=NULL, tgtcol="gray", tpline=NULL, tpcol=NULL, cex=1,

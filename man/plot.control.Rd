@@ -56,7 +56,8 @@
 
 \item{icol}{specify intervention line color as a single character vector. Defaults to "black" if nothing is selected.}
 
-\item{trend}{a logical vector that adds an ordinary least squares trend line (i.e., simple linear regression line) when trend=TRUE. Default is FALSE.}
+\item{trend}{a logical vector that adds an ordinary least squares trend line (i.e., simple linear regression line) when trend=TRUE for X-bar, p-, and u-charts.
+Because cumulative sum and exponentially weighted moving average charts reflect 'shifts' in their calculations, trend is not used. Default is FALSE.}
 
 \item{trcol}{select a color for the trend line. Default is 'gray'.}
 
@@ -126,11 +127,11 @@ y.axis=seq(min(c(spc_u[,2],spc_u$LCL))*1000, max(c(spc_u[,2],spc_u$UCL))*1000, l
 xlab="Months (starting at year 2)", icol="gray", lwd=2, cex=2,
 cex.axis=1.1, cex.main=1.25, cex.text=1.25)
 
-# cumulative sum chart for hospital survey scores
+# Cumulative Sum chart for hospital survey scores
 spc_cs <- control(x="survey", time="month", data=hosprog, type="cs", std=5, slack=.5)
 plot(spc_cs)
 
-# exponentially weighted moving average chart for hospital survey scores
+# Exponentially Weighted Moving Average chart for hospital survey scores
 spc_e <- control(x="survey", time="month", data=hosprog, type="e", std=5, lambda=.2)
 plot(spc_e)
 }
