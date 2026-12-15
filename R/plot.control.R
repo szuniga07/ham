@@ -199,6 +199,13 @@ plot.control <- function(x, y=NULL, xlim=NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
   } else {
     iname_txt <- "Intervention"
   }
+  # Number of rounding digits
+  if(!is.null(round.c)) {
+    round.c <- round.c
+  } else {
+    round.c <- 2
+  }
+
   #######################
   ## Trend line arrows ##
   #######################
