@@ -13,7 +13,7 @@
 #' @param col a 1 or 2 element character vector to specify the line color. Defaults to, if nothing selected, c("blue", "red").
 #' @param lwd select the line width. Default is 3.
 #' @param xlab a character vector label for the x-axis.
-#' @param ylab a character vector label for the y-axis.
+#' @param ylab a character vector label for the y-axis. For example, change dollars to pounds.
 #' @param xlim specify plot's x-axis limits with a 2 element numeric vector.
 #' @param ylim specify plot's y-axis limits with a 2 element numeric vector.
 #' @param tgt specify 1 or more values on the y-axis of where to add one or more horizontal target lines. Default is NULL.
@@ -29,8 +29,6 @@
 #' @param y.axis a vector of unique character or numeric values that makes up y-axis values to replace the outcome variable
 #' values. This will be most helpful if your NPV values are very high. Must have equal lengths for unique x.axis values
 #' and replaced values. Default is NULL.
-#' @param round.c an integer indicating the number of decimal places when rounding numbers such as for y.axis.
-#' Default is 2.
 #' @param ... additional arguments.
 #'
 #' @return a list object with the NPV, IRR, Present Value, and payback period statistics and a data frame of the NPV schedule.
@@ -44,21 +42,21 @@
 #'
 #' @examples
 #' # NPV, IRR, and Payback period results
-#' # An innovative hospital program is expected to reduce length of stay, infection, and
-#' # readmission rates while improving satisfaction survey results through better monitoring
-#' # technology and nursing programs. We check to see how our $1 million investment pays off.
-#' project1 <- npv(rate=.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
-#' maxrate = 1, step = 0.01)
+#' # An innovative hospital program is expected to reduce costly health outcomes while improving
+#' # patient satisfaction survey results. We check to see how our $1 million investment pays off.
+#' project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
+#' maxrate = 0.40, step = 0.01)
 #' plot(x= project1)
 #'
 #' # We now compare with project 2 which has a lower initial investment but a lower return.
 #' # However, the return reduces at a less steep amount. Which is a better investment?
-#' project2 <- npv(rate=.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000),
-#' maxrate = 1, step = 0.01)
+#' project2 <- npv(rate=0.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000),
+#' maxrate = 0.40, step = 0.01)
 #'
-#' # The graph and individual project results show Project 2 has a higher initial NPV
-#' # and a quicker payback period up to a certain discount rate.
-#' plot(x=project1, y=project2, main="NPV Profiles: Project 1 vs. 2", round.c=1)
+#' # The graph and individual project results show although Project 2 has a lower IRR and a
+#' # longer payback period, it has a higher NPV at lower discount rates, including our 15% rate.
+#' plot(x=project1, y=project2, main="NPV Profiles: Project 1 vs. 2",
+#' y.axis=c("", "0", "200K", "400K", "600K", "800K", "1 Mil", ""))
 #'
 #' @importFrom graphics lines plot abline points text grid
 #' @importFrom stats setNames uniroot
@@ -68,7 +66,7 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
                      label = NULL, col = NULL, lwd = 3, xlab = NULL, ylab = NULL,
                      xlim = NULL, ylim = NULL, tgt = NULL, tgtcol = "black", cex = NULL,
                      cex.axis = NULL, cex.lab = NULL, cex.legend = NULL, cex.main = NULL,
-                     cex.sub = NULL, x.axis = NULL, y.axis = NULL, round.c = 3, ...) {
+                     cex.sub = NULL, x.axis = NULL, y.axis = NULL, ...) {
   # Normalize input into a list of 1 or 2 'npv' objects
   if (inherits(x, "npv") && is.null(y)) {
     obj_list <- list(x)
@@ -201,7 +199,7 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
     if (is.na(crossover_rate) || crossover_rate < 0) {
       crossover_rate_text <- "No Crossover"
     } else {
-      crossover_rate_text <- paste0("Crossover Rate = ", round(crossover_rate * 100, round.c), "%")
+      crossover_rate_text <- paste0("Crossover Rate = ", round(crossover_rate * 100, 2), "%")
     }
   }
 
@@ -213,10 +211,11 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
   plot(
     sched1$rate, sched1$npv,
     type = "l", lwd = lwd, col = colors[1],
-    xlim = xlim, ylim = ylim, xlab = xlab, ylab = ylab, main = main,
+    xlim = xlim, ylim = ylim, xlab = "", ylab = ylab, main = main,
     cex = cex, cex.axis = cex.axis, cex.lab = cex.lab, cex.main = cex.main,
     cex.sub = cex.sub, sub = sub, axes = FALSE, ...
   )
+  title(xlab = xlab, line = 2.25, cex.lab=cex.lab)
   axis(1, at = pretty(all_rates), labels = x.axis, cex.axis = cex.axis)
   axis(2, at = pretty(all_npvs), labels = y.axis, cex.axis = cex.axis)
   grid(col = "gray85", lty = "dotted")
@@ -246,15 +245,12 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
     }
   }
 
-  legend( "topright", legend = sprintf( "%s (IRR: %.2f%%, Payback: %.2f)", label,
-      vapply(obj_list, function(item) item$IRR * 100, numeric(1)),
-      vapply(obj_list, function(item) round(item$Payback, 2), numeric(1))),
-    col = colors,
-    cex = cex.legend,
-    lwd = lwd,
-    pch = 19,
-    bty = "n"
-  )
+  legend( "topright", legend = sprintf( "%s (NPV: %s, IRR: %.2f%%, Payback: %.2f)",
+    label, format( round(vapply(obj_list, function(item) item$NPV, numeric(1)), 0),
+      big.mark = ",", scientific = FALSE, trim = TRUE ),
+    vapply(obj_list, function(item) item$IRR * 100, numeric(1)),
+    vapply(obj_list, function(item) item$Payback, numeric(1))),
+  col = colors, cex = cex.legend, lwd = lwd, pch = 19, bty = "n")
   box()
 }
 

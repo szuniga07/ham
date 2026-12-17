@@ -26,7 +26,6 @@
   cex.sub = NULL,
   x.axis = NULL,
   y.axis = NULL,
-  round.c = 3,
   ...
 )
 }
@@ -49,7 +48,7 @@ Default is NULL.}
 
 \item{xlab}{a character vector label for the x-axis.}
 
-\item{ylab}{a character vector label for the y-axis.}
+\item{ylab}{a character vector label for the y-axis. For example, change dollars to pounds.}
 
 \item{xlim}{specify plot's x-axis limits with a 2 element numeric vector.}
 
@@ -78,9 +77,6 @@ replace the discount rate values. Must have equal lengths for unique x.axis valu
 values. This will be most helpful if your NPV values are very high. Must have equal lengths for unique x.axis values
 and replaced values. Default is NULL.}
 
-\item{round.c}{an integer indicating the number of decimal places when rounding numbers such as for y.axis.
-Default is 2.}
-
 \item{...}{additional arguments.}
 }
 \value{
@@ -92,21 +88,21 @@ internal rate of return, crossover rate, and the payback period.
 }
 \examples{
 # NPV, IRR, and Payback period results
-# An innovative hospital program is expected to reduce length of stay, infection, and
-# readmission rates while improving satisfaction survey results through better monitoring
-# technology and nursing programs. We check to see how our $1 million investment pays off.
-project1 <- npv(rate=.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
-maxrate = 1, step = 0.01)
+# An innovative hospital program is expected to reduce costly health outcomes while improving
+# patient satisfaction survey results. We check to see how our $1 million investment pays off.
+project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
+maxrate = 0.40, step = 0.01)
 plot(x= project1)
 
 # We now compare with project 2 which has a lower initial investment but a lower return.
 # However, the return reduces at a less steep amount. Which is a better investment?
-project2 <- npv(rate=.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000),
-maxrate = 1, step = 0.01)
+project2 <- npv(rate=0.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000),
+maxrate = 0.40, step = 0.01)
 
-# The graph and individual project results show Project 2 has a higher initial NPV
-# and a quicker payback period up to a certain discount rate.
-plot(x=project1, y=project2, main="NPV Profiles: Project 1 vs. 2", round.c=1)
+# The graph and individual project results show although Project 2 has a lower IRR and a
+# longer payback period, it has a higher NPV at lower discount rates, including our 15\% rate.
+plot(x=project1, y=project2, main="NPV Profiles: Project 1 vs. 2",
+y.axis=c("", "0", "200K", "400K", "600K", "800K", "1 Mil", ""))
 
 }
 \references{

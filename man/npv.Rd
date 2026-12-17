@@ -29,8 +29,8 @@ internal rate of return, crossover rate, and the payback period.
 # An innovative hospital program is expected to reduce length of stay, infection, and
 # readmission rates while improving satisfaction survey results through better monitoring
 # technology and nursing programs. We check to see how are $1 million investment pays off.
-npv(rate=.15, invest=1000000, future=c(500000, 400000, 300000, 200000, 100000),
-maxrate = 0.25, step = 0.01)[c("NPV", "IRR", "Payback")]
+npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
+maxrate = 0.40, step = 0.01)[c("NPV", "IRR", "Payback")]
 
 }
 \references{

@@ -629,9 +629,9 @@ for(i in 1:length(key_time)) {
 }
 ```
 
-<center>
+<br>
+
 ## 6. Cronbach's alpha example
-</center>
 
 A very commonly used method of collecting information on patient experiences, behaviors, beliefs, or attitudes is with a survey or questionnaire. Many states, provinces, and countries use surveys to ask important questions of their constituents. 
 
@@ -647,13 +647,67 @@ In this example, we'll check how reliably we measure "patient satisfaction" with
 alpha(items=c("i1","i2","i3","i4","i5"), data=cas)
 ```
 
+<br>
+
 ### Interpret Cronbach's alpha:
 
 ```{r cronbachs alpha interpret}
 interpret(alpha(items=c("i1","i2","i3","i4","i5"), data=cas))
 ```
 
-## 7. Discussion
+<br>
+
+## 7. Net Present Value
+
+Our successful hospital interventions are often adopted by different departments or even various hospitals. If there are costs associated with our intervention programs, finance departments may review the costs and benefits of long-term implementation.
+
+Some of the summary statistics that finance departments consider are the net present value (NPV), internal rate of return (IRR), and payback period. When comparing the costs and benefits of two programs (e.g., traditional care vs. the intervention program) we can look at the crossover rate too.
+
+For example, an innovative hospital program is expected to reduce length of stay, infections, and readmission rates while improving satisfaction survey results through better monitoring technology and nursing programs. We check to see how our $1 million investment pays off based on expected future cash flows and an estimated discount rate of 15%.
+
+## Project 1: Traditional Care
+
+```{r npv model 1}
+project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000), maxrate = 0.40, step = 0.01)
+print(project1[c("NPV", "IRR", "Payback")])
+```
+
+<br>
+
+We see that there is an estimated $358,693 net present value in today's dollars. There in an IRR of about 36% and payback is within 2 years.
+
+Let us now assess project 2, the intervention program. The intervention should deliver larger initial returns but it most likely won't sustain those large cash flows over 5 years. Which project pays off more.
+
+## Project 2: Intervention program
+
+```{r npv model 2}
+project2 <- npv(rate=0.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000), maxrate = 0.40, step = 0.01)
+# We'll take a partial look at NPV schedule
+print(head(project2$Schedule))
+```
+
+<br>
+
+Above we'll take a partial look at the NPV schedule to show more of the different output we receive with npv(). For example, 'pv1' is the present value at the first year. And 'npv' is the sum of the initial investment through the final present value. This is calculated for each rate and in each step we selected. The last column includes the expected payback period on our initial investment.
+
+<br>
+
+## Graph the NPV profiles with the crossover rate
+<br>
+```{r plotNPV1, fig.dim = c(8.5, 5.5)}
+plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV Profile: Project comparison",
+     cex=3, cex.legend=1.25, cex.main=2, cex.sub=1.5, cex.axis=2, cex.lab=1.5,
+     y.axis=c("", "0", "200K", "400K", "600K", "800K", "1 Mil", ""),
+     lwd=9, col=c("orange", "skyblue"), tgt=250000, tgtcol="red")
+```
+
+The graph and individual project results show that although the intervention program has a lower IRR and a longer payback period, it has a higher NPV at lower discount rates, including our 15% rate. With limited resources and many competing needs, the finance department has set a target for NPV at $250,000 which we see we have met (horizontal red line). 
+
+Based on our results, primarily the higher NPV of over $380,000, we go with the intervention program. The crossover rate of 17.6% reinforces our understanding because our finance department is confident in the 15% discount rate they selected.
+
+<br>
+
+## 8. Discussion
 
 The ham package can be helpful in identifying differences between intervention and control groups. And can help spot trends in the data with the group() function. 
 
@@ -665,8 +719,12 @@ If we select a measure based on multiple survey questions, alpha() can help us i
 
 And we can get an interpretation of all the numbers we are looking at from assess() and alpha() by using interpret().
 
+After, we have developed a successful program, we can help spread it to other areas by showing its net present value with npv(). Thereby, showing the intervention program's value as we try even more to save resources.
+
 Hopefully, the ham package can help you from start to finish in your study.
 
-## 8. References
+<br>
+
+## 9. References
 
 See Description for author list.
