@@ -21,7 +21,7 @@ library(ham)
 
 # Healthcare Analysis Methods (ham)
 
-The goal of ham is to provide different modeling approaches to evaluating healthcare programs (or interventions) with descriptive statistics, point estimates and confidence intervals, and regression analyses. This includes standard regression methods like linear (OLS) and logistic regression. And ham adds options for differences-in-differences models as well as interrupted time series models. DID and ITS models offer options for causal modeling. What is unique about ham is that it creates datasets with constructed variables for DID and ITS models, optionally it can add top coded outcome variables, propensity scores, and provides some interpretation of model results. Additionally, Cronbach's alpha can be calculated for such things as patient surveys. 
+The goal of ham is to provide different modeling approaches to evaluating healthcare programs (or interventions) with descriptive statistics, point estimates and confidence intervals, and regression analyses. This includes standard regression methods like linear (OLS), logistic, and Poisson regression. And ham adds options for differences-in-differences models as well as interrupted time series models. DID and ITS models offer options for causal modeling. What is unique about ham is that it creates datasets with constructed variables for DID and ITS models, optionally it can add top coded outcome variables, propensity scores, and provides some interpretation of model results. There are various assessment and graphing options for Bayesian analysis. Additionally, Cronbach's alpha can be calculated for such things as patient surveys. And financial summaries such as net present value (NPV), internal rate of return (IRR), and payback period are availabele.
 
 For those working in healthcare, program evaluation, performance improvement, hospital quality improvement, or clinical decision making, ham may be especially helpful. As the logo of Dr. Ham suggests, the ham package can help illuminate your results. 
 
@@ -58,6 +58,8 @@ This vignette will introduce ham's features in the following functions:
 * itsEffect: Accompanies interrupted time series analyses to show the level of trend changes during each period after the interruption(s).
 
 * review: Provides a review of regression results to show increased or decreased variable effects.
+
+* npv: Calculates financial summary values such as the net present value, present value, internal rate of return, crossover rate, and the payback period.
 
 * There are also printing and plotting options to help review your results.
 
@@ -688,15 +690,22 @@ print(head(project2$Schedule))
 
 <br>
 
-Above we'll take a partial look at the NPV schedule to show more of the different output we receive with npv(). For example, 'pv1' is the present value at the first year. And 'npv' is the sum of the initial investment through the final present value. This is calculated for each rate and in each step we selected. The last column includes the expected payback period on our initial investment.
+Above we take a partial look at the NPV schedule to show more of the different output we receive with npv(). For example, 'pv1' is the present value at the first year. And 'npv' is the sum of the initial investment through the final present value. This is calculated for each rate and in each step we selected. The last column includes the expected payback period on our initial investment.
+
+We now take a look at the NPV profile for the intervention program with standard settings.
+
+<br>
+```{r plotNPV1, fig.dim = c(8.5, 5.5)}
+plot(project2)
+```
 
 <br>
 
 ## Graph the NPV profiles with the crossover rate
 <br>
-```{r plotNPV1, fig.dim = c(8.5, 5.5)}
+```{r plotNPV2, fig.dim = c(8.5, 5.5)}
 plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV Profile: Project comparison",
-     cex=3, cex.legend=1.25, cex.main=2, cex.sub=1.5, cex.axis=2, cex.lab=1.5,
+     cex=3, cex.legend=1.25, cex.main=2, cex.sub=1.5, cex.axis=1.5, cex.lab=1.5,
      y.axis=c("", "0", "200K", "400K", "600K", "800K", "1 Mil", ""),
      lwd=9, col=c("orange", "skyblue"), tgt=250000, tgtcol="red")
 ```
