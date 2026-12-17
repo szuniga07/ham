@@ -123,7 +123,7 @@ One thing that is helpful in ham's chart options is the ordinary least squares t
 
 <br>
 
-The following sections show alternatives to Shewhart control charts. Shewhart control charts work well when assessing large shifts in the mean process but we may have a need to highlight smaller shifts. Ryan (2011) found that the x-bar chart is just as good for detecting large shifts but the cumulative sum chart is better for small sustained shifts (around 1 sigma). Similarly, he described the exponentially weighted moving average chart as having utility in detecting small shifts in the process mean. 
+The following sections show alternatives to Shewhart control charts. Shewhart control charts work well when assessing large shifts in the mean process but we may have a need to highlight smaller shifts. Ryan (2011) found that the X-bar chart is just as good for detecting large shifts but the cumulative sum chart is better for small sustained shifts (around 1 sigma). Similarly, he described the exponentially weighted moving average chart as having utility in detecting small shifts in the process mean. 
 
 Like the Shewhart control charts, for both the cumulative sum and exponentially weighted moving average control charts, the general idea is to detect an unacceptably high probability of receiving false alarms. Both approaches have additional tuning parameters that Ryan (2011) describes as giving average run lengths equivalent to Shewhart control charts, when detecting 1-sigma shifts. These are the default values used in the control function for both alternative control chart options.
 
@@ -166,7 +166,7 @@ plot(spc_cs8)
 
 We can see that the 7th time period is out-of-process. However, this would not have shown up the same way if we used std=5. Changing std to 4 allows us to detect change sooner but at the cost of potentially more false alarms. 
 
-The classic x-bar chart would have missed a shift this small. It is important to note that we could not use a x-bar chart on data with negative values such as in the smqi81 data.
+The classic X-bar chart would have missed a shift this small. It is important to note that we could not use a X-bar chart on data with negative values such as in the smqi81 data in ham.
 
 <br>
 
@@ -185,3 +185,4 @@ plot(spc_e8)
 
 Above, we see there are no time periods out of process. If we increase lambda to 0.50, for example, it would shift the earlier period's control limits wider. And if we reduce lambda to 0.05, it would shift the last time periods wider. The lambda argument helps us place more emphasis on earlier or later periods by setting control limits to indicate an out-of-process accordingly (e.g., lower lambdas have more narrow limits in the earlier periods than later periods while higher lambdas expand the earlier period limits more rapidly). Reducing the std argument would generally show out-of-process periods sooner.
 
+<br>

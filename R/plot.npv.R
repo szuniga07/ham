@@ -4,9 +4,33 @@
 #' internal rate of return, crossover rate, and the payback period.
 #'
 #' @param x single NPV object name used to create 1 NPV profile.
-#' @param y optional single NPV object name used to create a second NPV profile profile that will be used in comparison of both profiles. Default is NULL.
-#' @param label single or multiple element character vector for the project(s). Default is NULL.
+#' @param y optional single NPV object name used to create a second NPV profile profile that will be used in comparison of both profiles.
+#' Both cash flows require the same length to compare profiles, add 0 when needed if no expected return (e.g., 300, 200, 100 vs. 250, 100, 0).
+#' Default is NULL.
 #' @param main character vector for main title of the plot.
+#' @param sub character vector for the subtitle of the plot. Default is the Crossover Rate when 2 profiles are listed.
+#' @param label single or multiple element character vector for the project legend label(s). Default is NULL.
+#' @param col a 1 or 2 element character vector to specify the line color. Defaults to, if nothing selected, c("blue", "red").
+#' @param lwd select the line width. Default is 3.
+#' @param xlab a character vector label for the x-axis.
+#' @param ylab a character vector label for the y-axis.
+#' @param xlim specify plot's x-axis limits with a 2 element numeric vector.
+#' @param ylim specify plot's y-axis limits with a 2 element numeric vector.
+#' @param tgt specify 1 or more values on the y-axis of where to add one or more horizontal target lines. Default is NULL.
+#' @param tgtcol select one or multiple colors for one or multiple target lines. Default is 'black'.
+#' @param cex A numerical value giving the amount by which plotting text, symbols, and points should be magnified relative to the default of 1.
+#' @param cex.axis The magnification to be used for axis annotation relative to the current setting of cex.
+#' @param cex.lab The magnification to be used for x and y labels relative to the current setting of cex.
+#' @param cex.legend The magnification to be used for the legend added into the plot relative to the current setting of 1.
+#' @param cex.main The magnification to be used for main titles relative to the current setting of cex.
+#' @param cex.sub The magnification to be used for sub titles relative to the current setting of cex.
+#' @param x.axis a vector of unique character or numeric values that makes up x-axis values to
+#' replace the discount rate values. Must have equal lengths for unique x.axis values and replaced values (i.e., nrow(x)). Default is NULL.
+#' @param y.axis a vector of unique character or numeric values that makes up y-axis values to replace the outcome variable
+#' values. This will be most helpful if your NPV values are very high. Must have equal lengths for unique x.axis values
+#' and replaced values. Default is NULL.
+#' @param round.c an integer indicating the number of decimal places when rounding numbers such as for y.axis.
+#' Default is 2.
 #' @param ... additional arguments.
 #'
 #' @return a list object with the NPV, IRR, Present Value, and payback period statistics and a data frame of the NPV schedule.
@@ -22,25 +46,29 @@
 #' # NPV, IRR, and Payback period results
 #' # An innovative hospital program is expected to reduce length of stay, infection, and
 #' # readmission rates while improving satisfaction survey results through better monitoring
-#' # technology and nursing programs. We check to see how are $1 million investment pays off.
-#' project1 <- npv(rate=.15, invest=1000000, future=c(500000, 400000, 300000, 200000, 100000),
-#' maxrate = 0.25, step = 0.01)
+#' # technology and nursing programs. We check to see how our $1 million investment pays off.
+#' project1 <- npv(rate=.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
+#' maxrate = 1, step = 0.01)
 #' plot(x= project1)
 #'
 #' # We now compare with project 2 which has a lower initial investment but a lower return.
 #' # However, the return reduces at a less steep amount. Which is a better investment?
-#' project2 <- npv(rate=.16, invest=900000, future=c(400000, 350000, 300000, 250000, 150000),
-#' maxrate = 0.25, step = 0.01)
+#' project2 <- npv(rate=.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000),
+#' maxrate = 1, step = 0.01)
 #'
-#' # The graph and individual project results show Project 2 is has a higher NPV and a
-#' # quicker payback period. We should go with Project 2.
-#' plot(x=project1, y=project2, main = "Project 1 vs. Project 2 NPV Profiles")
+#' # The graph and individual project results show Project 2 has a higher initial NPV
+#' # and a quicker payback period up to a certain discount rate.
+#' plot(x=project1, y=project2, main="NPV Profiles: Project 1 vs. 2", round.c=1)
 #'
 #' @importFrom graphics lines plot abline points text grid
 #' @importFrom stats setNames uniroot
 #'
 
-plot.npv <- function(x, y = NULL, label = NULL, main = "NPV Profile", ...) {
+plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
+                     label = NULL, col = NULL, lwd = 3, xlab = NULL, ylab = NULL,
+                     xlim = NULL, ylim = NULL, tgt = NULL, tgtcol = "black", cex = NULL,
+                     cex.axis = NULL, cex.lab = NULL, cex.legend = NULL, cex.main = NULL,
+                     cex.sub = NULL, x.axis = NULL, y.axis = NULL, round.c = 3, ...) {
   # Normalize input into a list of 1 or 2 'npv' objects
   if (inherits(x, "npv") && is.null(y)) {
     obj_list <- list(x)
@@ -62,50 +90,171 @@ plot.npv <- function(x, y = NULL, label = NULL, main = "NPV Profile", ...) {
     }
   }
 
+  # Colors
+  if (is.null(col)) {
+    col <- c("blue", "red")
+  }
+
   # Compute shared axis bounds across 1 or 2 schedules
   all_rates <- unlist(lapply(obj_list, function(item) item$Schedule$rate))
   all_npvs  <- unlist(lapply(obj_list, function(item) item$Schedule$npv))
-  colors    <- c("#1b6ca8", "#d95f02")[seq_along(obj_list)]
+  colors    <- col[seq_along(obj_list)]
 
   # Base plot with the first object
   sched1 <- obj_list[[1]]$Schedule
+
+  ## Default arguments ##
+  if (is.null(x.axis)) {
+    x.axis <- paste0(round(pretty(all_rates) * 100, 1), "%")
+  }
+  if (is.null(y.axis)) {
+    y.axis <- pretty(all_npvs)
+  }
+  if (is.null(xlab)) {
+    xlab <- "Discount Rate"
+  }
+  if (is.null(ylab)) {
+    ylab <- "Net Present Value ($)"
+  }
+  if (is.null(xlim)) xlim <- range(all_rates, na.rm = TRUE)
+  if (is.null(ylim)) ylim <- range(c(0, all_npvs), na.rm = TRUE)
+
+  #######
+  # CEX #
+  #######
+  if (is.null(cex)) cex <- 1
+  if (is.null(cex.legend)) cex.legend <- 1
+  if (is.null(cex.axis)) cex.axis <- 1
+  if (is.null(cex.lab)) cex.lab <- 1
+  if (is.null(cex.main)) cex.main <- 1
+
+  ########################################################
+  ## Helpers for settings & cashflow differences        ##
+  ########################################################
+  get_setting <- function(obj, key) {
+    if (!is.null(obj$Settings) && key %in% names(obj$Settings)) {
+      return(obj$Settings[[key]])
+    }
+    return(NULL)
+  }
+
+  cashflow_lists <- function(list1, list2, element) {
+    v1 <- list1[[element]]
+    v2 <- list2[[element]]
+
+    # Calculate initial difference
+    diff_vec <- v1 - v2
+
+    # Find indices where the difference is not 0
+    non_zero <- which(diff_vec != 0)
+
+    # If vectors are identical, return the zero vector
+    if (length(non_zero) == 0) {
+      return(diff_vec)
+    }
+
+    # If the first non-zero difference is negative, flip the subtraction
+    if (diff_vec[non_zero[1]] < 0) {
+      return(v2 - v1)
+    } else {
+      return(diff_vec)
+    }
+  }
+
+  # Calculate crossover rate when 2 projects are provided
+  if (length(obj_list) == 2) {
+    p1 <- obj_list[[1]]
+    p2 <- obj_list[[2]]
+
+    cashflow_diff <- cashflow_lists(list1 = p1, list2 = p2, "Model")
+
+    maxrate_val <- max(
+      c(get_setting(p1, "maxrate"), get_setting(p2, "maxrate"), all_rates),
+      na.rm = TRUE
+    )
+
+    step_val <- min(
+      c(get_setting(p1, "step"), get_setting(p2, "step"), diff(sort(unique(sched1$rate)))),
+      na.rm = TRUE
+    )
+
+    # Match npv() convention: invest (element 1) is an outflow (-), future (elements 2+) are inflows (+)
+    cf_signed <- c(-cashflow_diff[1], cashflow_diff[-1])
+    t_idx     <- seq_along(cf_signed) - 1
+    npv_diff_fn <- function(r) sum(cf_signed / (1 + r)^t_idx)
+
+    # Scan [0, maxrate_val] for the first sign change
+    rate_grid <- seq(0, maxrate_val, by = min(step_val, 0.001))
+    npv_diff  <- vapply(rate_grid, npv_diff_fn, numeric(1))
+    sign_changes <- which(diff(sign(npv_diff)) != 0)
+
+    if (length(sign_changes) > 0) {
+      idx <- sign_changes[1]
+      crossover_rate <- uniroot(
+        npv_diff_fn,
+        interval = c(rate_grid[idx], rate_grid[idx + 1])
+      )$root
+    } else {
+      crossover_rate <- NA
+    }
+
+    if (is.na(crossover_rate) || crossover_rate < 0) {
+      crossover_rate_text <- "No Crossover"
+    } else {
+      crossover_rate_text <- paste0("Crossover Rate = ", round(crossover_rate * 100, round.c), "%")
+    }
+  }
+
+  # Subtitle
+  if (is.null(sub)) {
+    sub <- if (length(obj_list) == 2) crossover_rate_text else ""
+  }
+
   plot(
     sched1$rate, sched1$npv,
-    type = "l", lwd = 2.5, col = colors[1],
-    xlim = range(all_rates, na.rm = TRUE),
-    ylim = range(c(0, all_npvs), na.rm = TRUE),
-    xlab = "Discount Rate",
-    ylab = "Net Present Value (NPV)",
-    main = main,
-    xaxt = "n",
-    ...
+    type = "l", lwd = lwd, col = colors[1],
+    xlim = xlim, ylim = ylim, xlab = xlab, ylab = ylab, main = main,
+    cex = cex, cex.axis = cex.axis, cex.lab = cex.lab, cex.main = cex.main,
+    cex.sub = cex.sub, sub = sub, axes = FALSE, ...
   )
-  axis(1, at = pretty(all_rates), labels = paste0(round(pretty(all_rates) * 100, 1), "%"))
+  axis(1, at = pretty(all_rates), labels = x.axis, cex.axis = cex.axis)
+  axis(2, at = pretty(all_npvs), labels = y.axis, cex.axis = cex.axis)
   grid(col = "gray85", lty = "dotted")
   abline(h = 0, col = "gray40", lty = 2)
 
   # Add second curve if 2 objects were provided
   if (length(obj_list) == 2) {
     sched2 <- obj_list[[2]]$Schedule
-    lines(sched2$rate, sched2$npv, lwd = 2.5, col = colors[2])
+    lines(sched2$rate, sched2$npv, lwd = lwd, col = colors[2])
   }
 
   # Plot IRR points where each curve crosses NPV = 0
   for (i in seq_along(obj_list)) {
     irr_val <- obj_list[[i]]$IRR
     if (!is.na(irr_val) && irr_val >= min(all_rates) && irr_val <= max(all_rates)) {
-      points(irr_val, 0, pch = 19, cex = 1.2, col = colors[i])
+      points(irr_val, 0, pch = 19, cex = cex, col = colors[i])
     }
   }
 
-  legend(
-    "topright",
-    legend = sprintf("%s (IRR: %.2f%%)", label, vapply(obj_list, function(item) item$IRR * 100, numeric(1))),
+  # Add target line
+  if (!is.null(tgt)) {
+    for (i in seq_along(tgt)) {
+      abline(
+        h = as.numeric(eval(parse(text = tgt[i]))),
+        col = rep(tgtcol, length(tgt))[i], lty = 3, lwd = lwd
+      )
+    }
+  }
+
+  legend( "topright", legend = sprintf( "%s (IRR: %.2f%%, Payback: %.2f)", label,
+      vapply(obj_list, function(item) item$IRR * 100, numeric(1)),
+      vapply(obj_list, function(item) round(item$Payback, 2), numeric(1))),
     col = colors,
-    lwd = 2.5,
+    cex = cex.legend,
+    lwd = lwd,
     pch = 19,
     bty = "n"
   )
+  box()
 }
-
 

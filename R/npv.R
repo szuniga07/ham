@@ -86,6 +86,8 @@ npv <- function(rate, invest, future, maxrate = 0.25, step = 0.01) {
     IRR = irr,
     Payback = payback,
     FuturePV = pv_future,
+    Model = c(invest, future),
+    Settings =c(maxrate, step),
     Schedule = schedule
   )
   # Assign classes

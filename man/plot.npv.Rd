@@ -4,16 +4,82 @@
 \alias{plot.npv}
 \title{Net present value (NPV), present value (PV), internal rate of return (IRR), crossover rate, and the payback period of finance projects.}
 \usage{
-\method{plot}{npv}(x, y = NULL, label = NULL, main = "NPV Profile", ...)
+\method{plot}{npv}(
+  x,
+  y = NULL,
+  main = "NPV Profile",
+  sub = NULL,
+  label = NULL,
+  col = NULL,
+  lwd = 3,
+  xlab = NULL,
+  ylab = NULL,
+  xlim = NULL,
+  ylim = NULL,
+  tgt = NULL,
+  tgtcol = "black",
+  cex = NULL,
+  cex.axis = NULL,
+  cex.lab = NULL,
+  cex.legend = NULL,
+  cex.main = NULL,
+  cex.sub = NULL,
+  x.axis = NULL,
+  y.axis = NULL,
+  round.c = 3,
+  ...
+)
 }
 \arguments{
 \item{x}{single NPV object name used to create 1 NPV profile.}
 
-\item{y}{optional single NPV object name used to create a second NPV profile profile that will be used in comparison of both profiles. Default is NULL.}
-
-\item{label}{single or multiple element character vector for the project(s). Default is NULL.}
+\item{y}{optional single NPV object name used to create a second NPV profile profile that will be used in comparison of both profiles.
+Both cash flows require the same length to compare profiles, add 0 when needed if no expected return (e.g., 300, 200, 100 vs. 250, 100, 0).
+Default is NULL.}
 
 \item{main}{character vector for main title of the plot.}
+
+\item{sub}{character vector for the subtitle of the plot. Default is the Crossover Rate when 2 profiles are listed.}
+
+\item{label}{single or multiple element character vector for the project legend label(s). Default is NULL.}
+
+\item{col}{a 1 or 2 element character vector to specify the line color. Defaults to, if nothing selected, c("blue", "red").}
+
+\item{lwd}{select the line width. Default is 3.}
+
+\item{xlab}{a character vector label for the x-axis.}
+
+\item{ylab}{a character vector label for the y-axis.}
+
+\item{xlim}{specify plot's x-axis limits with a 2 element numeric vector.}
+
+\item{ylim}{specify plot's y-axis limits with a 2 element numeric vector.}
+
+\item{tgt}{specify 1 or more values on the y-axis of where to add one or more horizontal target lines. Default is NULL.}
+
+\item{tgtcol}{select one or multiple colors for one or multiple target lines. Default is 'black'.}
+
+\item{cex}{A numerical value giving the amount by which plotting text, symbols, and points should be magnified relative to the default of 1.}
+
+\item{cex.axis}{The magnification to be used for axis annotation relative to the current setting of cex.}
+
+\item{cex.lab}{The magnification to be used for x and y labels relative to the current setting of cex.}
+
+\item{cex.legend}{The magnification to be used for the legend added into the plot relative to the current setting of 1.}
+
+\item{cex.main}{The magnification to be used for main titles relative to the current setting of cex.}
+
+\item{cex.sub}{The magnification to be used for sub titles relative to the current setting of cex.}
+
+\item{x.axis}{a vector of unique character or numeric values that makes up x-axis values to
+replace the discount rate values. Must have equal lengths for unique x.axis values and replaced values (i.e., nrow(x)). Default is NULL.}
+
+\item{y.axis}{a vector of unique character or numeric values that makes up y-axis values to replace the outcome variable
+values. This will be most helpful if your NPV values are very high. Must have equal lengths for unique x.axis values
+and replaced values. Default is NULL.}
+
+\item{round.c}{an integer indicating the number of decimal places when rounding numbers such as for y.axis.
+Default is 2.}
 
 \item{...}{additional arguments.}
 }
@@ -28,19 +94,19 @@ internal rate of return, crossover rate, and the payback period.
 # NPV, IRR, and Payback period results
 # An innovative hospital program is expected to reduce length of stay, infection, and
 # readmission rates while improving satisfaction survey results through better monitoring
-# technology and nursing programs. We check to see how are $1 million investment pays off.
-project1 <- npv(rate=.15, invest=1000000, future=c(500000, 400000, 300000, 200000, 100000),
-maxrate = 0.25, step = 0.01)
+# technology and nursing programs. We check to see how our $1 million investment pays off.
+project1 <- npv(rate=.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
+maxrate = 1, step = 0.01)
 plot(x= project1)
 
 # We now compare with project 2 which has a lower initial investment but a lower return.
 # However, the return reduces at a less steep amount. Which is a better investment?
-project2 <- npv(rate=.16, invest=900000, future=c(400000, 350000, 300000, 250000, 150000),
-maxrate = 0.25, step = 0.01)
+project2 <- npv(rate=.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000),
+maxrate = 1, step = 0.01)
 
-# The graph and individual project results show Project 2 is has a higher NPV and a
-# quicker payback period. We should go with Project 2.
-plot(x=project1, y=project2, main = "Project 1 vs. Project 2 NPV Profiles")
+# The graph and individual project results show Project 2 has a higher initial NPV
+# and a quicker payback period up to a certain discount rate.
+plot(x=project1, y=project2, main="NPV Profiles: Project 1 vs. 2", round.c=1)
 
 }
 \references{
