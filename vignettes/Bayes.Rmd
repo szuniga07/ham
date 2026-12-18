@@ -86,6 +86,8 @@ We have 2 options in reviewing diagnostics: 1) with graphs or 2) assessing the s
 
 ```{r Post0}
 blos1 <- Bayes(x=losmcmc)
+# get the parameter names from the 'MCMC' object
+print(colnames(blos1$MCMC)) # 'CHAIN' indicates the chain number
 ```
 
 We'll start by reviewing our MCMC to assess how well the models ran. And this runs with the most basic code. Examine Bayesian model diagnostics for estimated length of stay (LOS).
@@ -356,6 +358,55 @@ And now the level 3 plot (observation in plants in Treatment by type groups). Yo
 plot(x=co2multi, y="multi", level=3, order='numeric', lcol="blue", pcol= c("green", "pink"),
 round.c=3, bcol="lavender", xlim=c(-.1, 1), legend=NULL, add.legend="bottomleft", lwd=3, cex.lab =1.2, cex= 2, cex.main=1.25, cex.axis=.75, cex.legend=1.25, xlab=NULL)
 ```
+
+<br>
+
+## Baseball Batting Averages
+
+This batting average example was adapted from Kruschke's excellent book (2014). Below we see a starting lineup from the San Francisco's World Series Champions of 2012. This shrinkage plot shows at bats nested within players. We generally see the Giants had batting averages above what was expected because the hollow triangles are higher than the estimated levels. In other words, we generally see shrinkage pulling the Giant's batting averages closer to the overall average.
+
+```{r BBPlot, echo=FALSE, out.width="60%", fig.align="center"}
+knitr::include_graphics("BB3.png") 
+```
+
+The code below will produce shrinkage plots for: 1) all MLB players, 2) the SF Giants, and 3) all 9 player positions representing at bats nested within players nested within positions. You can download the data and try out the code for this 3-level model. 
+
+<br>
+
+### Get data--Important: You'll need to replace all ' and " in R to run
+load(url("https://raw.githubusercontent.com/szuniga07/Data/main/batting_avg.rdata"))
+
+### Add batting average
+batavg$average <- batavg[, 'Hits']/ batavg[, 'AtBats'] 
+
+### Convert MCMC chains into a ham object
+bmodel <- Bayes(codaBB, newdata=TRUE)
+
+### Get the hierchical/multilevel summary
+bmulti3 <- Bayes(x=codaBB, parameter=c("theta", "omega", "omegaO"),
+                 y="multi", type="bin", data=batavg, dv="Hits",
+                 iv= c("Player","PriPos"), expand="AtBats")
+                 
+### All players
+plot(x=bmulti3, y="multi", level=2, order="numeric",
+     lcol="blue", pcol= c("red", "skyblue"), round.c=2, bcol="yellow",
+     xlim=c(-.1, 1), legend=NULL, add.legend="topright", lwd=3, cex.lab=1.2,
+     cex= 2, cex.main=1.25, cex.axis=.75, cex.legend=1.5, xlab=NULL)
+
+### SF Giants
+plot(x=bmulti3, y="multi", level=2, order="numeric",
+     subset= c("Angel Pagan","Marco Scutaro","Pablo Sandoval",
+               "Buster Posey","Hunter Pence","Brandon Belt",
+               "Gregor Blanco","Brandon Crawford","Barry Zito"),
+     lcol="blue", pcol= c("red", "skyblue"), round.c=2, bcol="yellow",
+     xlim=c(0.05, .4), legend=NULL, add.legend="left", lwd=3, cex.lab=1.2,
+     cex= 2, cex.main=1.25, cex.axis=.75, cex.legend=1.5, xlab=NULL)
+
+### 9 Positions
+plot(x=bmulti3, y="multi", level=3, order="numeric",
+     lcol="blue", pcol= c("red", "gray"), round.c=2, bcol="tan",
+     xlim=c(-.1, 1), legend=NULL, add.legend="topright", lwd=3, cex.lab=1.2,
+     cex= 2, cex.main=1.25, cex.axis=.75, cex.legend=1.5, xlab=NULL)
 
 <br>
 
