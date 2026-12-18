@@ -665,12 +665,13 @@ Our successful hospital interventions are often adopted by different departments
 
 Some of the summary statistics that finance departments consider are the net present value (NPV), internal rate of return (IRR), and payback period. When comparing the costs and benefits of two programs (e.g., traditional care vs. the intervention program) we can look at the crossover rate too.
 
-For example, an innovative hospital program is expected to reduce length of stay, infections, and readmission rates while improving satisfaction survey results through better monitoring technology and nursing programs. We check to see how our $1 million investment pays off based on expected future cash flows and an estimated discount rate of 15%.
+For example, an innovative hospital program is expected to reduce length of stay, infections, and readmission rates while improving patient satisfaction survey results and nursing retention through better monitoring technology and nursing programs. We check to see how our $1 million investment pays off based on expected future cash flows and an estimated discount rate of 15%.
 
 ## Project 1: Traditional Care
 
 ```{r npv model 1}
-project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000), maxrate = 0.40, step = 0.01)
+project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000), 
+maxrate = 0.40, step = 0.01)
 print(project1[c("NPV", "IRR", "Payback")])
 ```
 
@@ -678,19 +679,20 @@ print(project1[c("NPV", "IRR", "Payback")])
 
 We see that there is an estimated $358,693 net present value in today's dollars. There in an IRR of about 36% and payback is within 2 years.
 
-Let us now assess project 2, the intervention program. The intervention should deliver larger initial returns but it most likely won't sustain those large cash flows over 5 years. Which project pays off more.
+Let us now assess project 2, the intervention program. The intervention should deliver larger initial returns but it most likely won't sustain those large cash flows over 5 years. Which project pays off more?
 
 ## Project 2: Intervention program
 
 ```{r npv model 2}
-project2 <- npv(rate=0.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000), maxrate = 0.40, step = 0.01)
+project2 <- npv(rate=0.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000), 
+maxrate = 0.40, step = 0.01)
 # We'll take a partial look at NPV schedule
 print(head(project2$Schedule))
 ```
 
 <br>
 
-Above we take a partial look at the NPV schedule to show more of the different output we receive with npv(). For example, 'pv1' is the present value at the first year. And 'npv' is the sum of the initial investment through the final present value. This is calculated for each rate and in each step we selected. The last column includes the expected payback period on our initial investment.
+Above we take a partial look at the NPV schedule to show more of the different output we receive with npv(). For example, 'pv1' is the present value at the first year. And 'npv' is the sum of the initial investment through the final present value. This is calculated for each rate that we selected. The last column includes the expected payback period for our initial investment.
 
 We now take a look at the NPV profile for the intervention program with standard settings.
 

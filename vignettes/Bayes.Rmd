@@ -363,17 +363,17 @@ round.c=3, bcol="lavender", xlim=c(-.1, 1), legend=NULL, add.legend="bottomleft"
 
 ## Baseball Batting Averages
 
-This batting average example was adapted from Kruschke's excellent book (2014). Below we see a starting lineup from the San Francisco's World Series Champions of 2012. This shrinkage plot shows at bats nested within players. We generally see the Giants had batting averages above what was expected because the hollow triangles are higher than the estimated levels. In other words, we generally see shrinkage pulling the Giant's batting averages closer to the overall average.
+This batting average example was adapted from Kruschke's excellent book (2014). Below we see a starting lineup from the 2012 San Francisco Giants, World Series Champions. This shrinkage plot shows at bats nested within players. We generally see the Giants had batting averages above what was expected because the hollow triangles are higher than the estimated levels. In other words, we generally see shrinkage pulling the Giant's batting averages closer to the overall average.
 
 ```{r BBPlot, echo=FALSE, out.width="60%", fig.align="center"}
 knitr::include_graphics("BB3.png") 
 ```
 
-The code below will produce shrinkage plots for: 1) all MLB players, 2) the SF Giants, and 3) all 9 player positions representing at bats nested within players nested within positions. You can download the data and try out the code for this 3-level model. 
+The code below will produce shrinkage plots from this 'thinned' MCMC for: 1) all MLB players, 2) the SF Giants, and 3) all 9 player positions representing at bats nested within players nested within positions. You can download the data and try out the shrinkage plot code for this 3-level model. 
 
 <br>
 
-### Get data--Important: You'll need to replace all ' and " in R to run
+### Get data--Important: You need to replace all ' and " in R for code below to run
 load(url("https://raw.githubusercontent.com/szuniga07/Data/main/batting_avg.rdata"))
 
 ### Add batting average
@@ -387,13 +387,13 @@ bmulti3 <- Bayes(x=codaBB, parameter=c("theta", "omega", "omegaO"),
                  y="multi", type="bin", data=batavg, dv="Hits",
                  iv= c("Player","PriPos"), expand="AtBats")
                  
-### All players
+### All players, level 2
 plot(x=bmulti3, y="multi", level=2, order="numeric",
      lcol="blue", pcol= c("red", "skyblue"), round.c=2, bcol="yellow",
      xlim=c(-.1, 1), legend=NULL, add.legend="topright", lwd=3, cex.lab=1.2,
      cex= 2, cex.main=1.25, cex.axis=.75, cex.legend=1.5, xlab=NULL)
 
-### SF Giants
+### SF Giants, level 2
 plot(x=bmulti3, y="multi", level=2, order="numeric",
      subset= c("Angel Pagan","Marco Scutaro","Pablo Sandoval",
                "Buster Posey","Hunter Pence","Brandon Belt",
@@ -402,10 +402,10 @@ plot(x=bmulti3, y="multi", level=2, order="numeric",
      xlim=c(0.05, .4), legend=NULL, add.legend="left", lwd=3, cex.lab=1.2,
      cex= 2, cex.main=1.25, cex.axis=.75, cex.legend=1.5, xlab=NULL)
 
-### 9 Positions
+### 9 Positions, level 3--notice high clustering & less shrinkage for 'Right Field'
 plot(x=bmulti3, y="multi", level=3, order="numeric",
      lcol="blue", pcol= c("red", "gray"), round.c=2, bcol="tan",
-     xlim=c(-.1, 1), legend=NULL, add.legend="topright", lwd=3, cex.lab=1.2,
+     xlim=c(-.1, 1), legend=NULL, add.legend="right", lwd=3, cex.lab=1.2,
      cex= 2, cex.main=1.25, cex.axis=.75, cex.legend=1.5, xlab=NULL)
 
 <br>

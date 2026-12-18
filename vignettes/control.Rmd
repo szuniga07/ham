@@ -155,7 +155,7 @@ smqi81 <- data.frame(X=smqi81, period=rep(1:20, each=4))
 
 <br>
 
-Cumulative Sum chart, using the generally accepted std=4.
+Cumulative Sum chart, using the generally accepted std=4 instead of the default std=5.
 
 ```{r chartcs1, fig.dim = c(6, 4.5)}
 spc_cs8 <- control(x= "X", time= "period", data=smqi81, intervention = NULL, type= "cs", slack = .5, std = 4)
@@ -166,7 +166,7 @@ plot(spc_cs8)
 
 We can see that the 7th time period is out-of-process. However, this would not have shown up the same way if we used std=5. Changing std to 4 allows us to detect change sooner but at the cost of potentially more false alarms. 
 
-The classic X-bar chart would have missed a shift this small. It is important to note that we could not use a X-bar chart on data with negative values such as in the smqi81 data in ham.
+The classic X-bar chart would have missed a shift this small. It is important to note that we could not use an X-bar chart on data with negative values such as in the smqi81 data in ham.
 
 <br>
 
