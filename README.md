@@ -1288,7 +1288,7 @@ plot(x=d1, y= "is")
 
 <br>
 
-## New Version 1.4 mostly has bug fixes and current feature improvements.
+## Version 1.4 mostly has bug fixes and current feature improvements.
 
 These and other changes included in version 1.4:
 
@@ -1561,15 +1561,21 @@ interpret(btarget1$Target, digits=3)
 #> listed have this estimated absolute difference in x between them: 
 #> The difference in the interval of 0.35 and 0.55 is 1.01 [0.953, 1.06]. 
 #> 
-#> The estimated mean of the X values from the beta distribution 
-#> with 95% Highest Density Intervals [HDI Low, HDI High]: 
+#> The estimated mean of X (if using type= 'bin' with parameters 'omega' 
+#> & 'kappa') and 95% Highest Density Intervals [HDI Low, HDI High]: 
 #> NA 
 #> 
 #> Cohen's h effect sizes may help understand the difference in potential 
-#> targets, for the following absolute differences in proportions: 
-#> The effect size of 0.5 minus 0.35 is 0.305, a small effect. 
-#> The effect size of 0.5 minus 0.4 is 0.201, a small effect. 
-#> The effect size of 0.5 minus 0.45 is 0.1, a less than small effect.
+#> targets, adjusted for the distance to 0 or 1. And the number needed 
+#> to treat (NNT) helps us understand the level of effort needed to impact 
+#> our outcome (e.g., to reach the target when NNT= 20, we'll create an 
+#> intervention that works well enough to reduce harm for 1 additional 
+#> patient out of 20). The switch risk ratio (SRR) is the relative risk 
+#> ratio adjusted for how close the outcome is to 0 or 1. For the following 
+#> absolute differences in proportions: 
+#> 0.5 to 0.35 is a small effect size (h=0.305). NNT is 6.67. SRR is 0.0909. 
+#> 0.5 to 0.4 is a small effect size (h=0.201). NNT is 10. SRR is 0.167. 
+#> 0.5 to 0.45 is a less than small effect size (h=0.1). NNT is 20. SRR is 0.231.
 ```
 
 ### Bayesian Variation Analysis
@@ -1659,3 +1665,126 @@ plot(x=bvlos, y="vary", type="ln", dv="los", breaks=75, pline=1, lwd=5, vlim=c(0
 ```
 
 <img src="man/figures/README-plotVary20-1.png" width="100%" />
+
+<br>
+
+## New Version 1.5 has new functions, bug fixes, and current feature improvements.
+
+These and other changes included in version 1.5:
+
+New functions
+
+- Alternatives to Shewhart control charts: “cumulative sum” and
+  “exponentially weighted moving average” in control().
+
+- Financial Planning and Analysis: Net Present Value, Internal Rate of
+  Return, Present Value, Payback Period, NPV Schedules, NPV Profiles,
+  and Crossover Rate with npv().
+
+- Added “Number Needed to Treat” to Bayes targets.
+
+Improved features
+
+- Bayes, Added Poisson distribution posterior predictive check.
+
+- plot.Bayes: 1) Added in a posterior predictive check line for binomial
+  models with a beta prior for targets (e.g., shape and rate
+  parameters). 2) “xpt” now uses cex and lwd.
+
+- plot.importance: Added in “abbrv” argument to so we can abbreviate
+  levels.
+
+Bug fixes
+
+- Produces graphs after using the rjags or runjags packages in the same
+  session.
+
+- plot.Bayes: 1) Changed aorder argument to order, eliminated bug that
+  prevented it from originally being used. 2) Corrected target display,
+  for example, this code “targets=list(y=c(. 1, .75, .5))” would get
+  displayed wrong because the y values are in descending order. 3)
+  multi, made overall mean bar appear under HDIs.
+
+- interpret(): 1) Corrected the suffixes added to numbers when using
+  “target” in Bayes(). For example, “43rd percentile” instead of “43th
+  percentile”. 2) Corrected when using “target” in Bayes(), issue when
+  some argument has only 1 value.
+
+- Control: Added a default to round.c to prevent y.axis from crashing
+  when round.c is NULL.
+
+<br>
+
+### Cumulative Sum Chart
+
+<br>
+
+Create data
+
+``` r
+smqi81 <- c(1.54, -.09, 1.75, -1.58, .86, .57, 1.17, 1.82,
+           -.89, .21, -1.23, 1.77, -1.88, -.43, -.42, -1.45,
+           -1.85, 2.03, -.64, .31, -2.53, -.59, .6, -.22,
+           -.74, -1.25, -.4, -1.01, 2.10, 1.48, .86, -1.19,
+           .56, 1.78, -.81, .97, -1.53, .99, -2.38, 1.41,
+           .53, -.52, 1.71, .43, -.81, .67, .42, .46,
+           .84, -.71, .27, .93, .22, 1.27, .64, -.83,
+           2.3, -.33, .19, -.38, 2.14, .51, -1.65, -.14,
+           1.03, .3, .55, 1.65, -.9, 1.71, -1.08, .93,
+           1.56, -.7, 2.06, .88, 1.28, .98, 1.29, .81)
+smqi81 <- data.frame(X=smqi81, period=rep(1:20, each=4))
+```
+
+<br>
+
+``` r
+spc_cs8 <- control(x= "X", time= "period", data=smqi81, intervention = NULL, type= "cs", slack = .5, std = 4)
+plot(spc_cs8)
+```
+
+<img src="man/figures/README-chartcs2-1.png" width="100%" />
+
+<br>
+
+### Exponentially Weighted Moving Average Chart
+
+<br>
+
+``` r
+spc_e8 <- control(x= "X", time= "period", data=smqi81, intervention = NULL, type= "e", lambda = .25, std = 3)
+plot(spc_e8)
+```
+
+<img src="man/figures/README-charte2-1.png" width="100%" />
+
+<br>
+
+### Net Present Value profiling: npv()
+
+<br>
+
+``` r
+# Traditional care
+project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000), 
+maxrate = 0.40, step = 0.01)
+# Intervention program
+project2 <- npv(rate=0.15, invest=960000, future=c(400000, 400000, 400000, 400000, 400000), 
+maxrate = 0.40, step = 0.01)
+```
+
+<br>
+
+# Comapre projects, the new intervention has a higher NPV
+
+``` r
+plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV Profile: Project comparison",
+     cex=3, cex.legend=1.25, cex.main=2, cex.sub=1.5, cex.axis=1.5, cex.lab=1.5,
+     y.axis=c("", "0", "200K", "400K", "600K", "800K", "1 Mil", ""),
+     lwd=9, col=c("orange", "skyblue"), tgt=250000, tgtcol="red")
+```
+
+<img src="man/figures/README-plotNPV2-1.png" width="100%" />
+
+<br>
+
+<br>
