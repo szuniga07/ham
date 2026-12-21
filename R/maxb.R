@@ -1,17 +1,17 @@
 #' Maximum and minimum beta coefficients we would expect from a simple linear regression when both variables are perfectly correlated.
 #'
-#' Calculates the intercept and regression slope we would expect from perfectly correlated data (positively or negatively) when
-#' there is one predictor and one outcome variable. The purpose is to help decision-makers understand what is the total amount
-#' of change in an outcome we can possibly expect. This will help manage reasonable expectations, for example, the amount of
+#' Calculates the equivalent of a simple linear regression's intercept and slope that we would expect from perfectly correlated numerical data (positively or negatively) when
+#' there is one predictor and one outcome variable and no missing data (i.e., uses pairwise missing data deletion). The purpose is to help decision-makers
+#' understand what is the extent of change in an outcome we could possibly expect. This will help manage expectations, for example, the amount of
 #' expected health outcome change over time. Produces slope coefficient values that are furthest from 0 (negative or positive)
-#' because a slope of 0 indicates no effect. This may also help with Bayesian estimation when calculating the ranges of distributions
+#' because a slope of 0 indicates 'minimal' or no effect. This may also help with Bayesian estimation when calculating the ranges of distributions
 #' for intercept and slope parameters.
 #'
 #' @param x multiple element numeric vector that represents the predictor variable (or independent variable or explanatory variable).
 #' @param y multiple element numeric vector that represents the outcome variable (or dependent variable or response variable).
 #'
 #' @return a list object with the minimum intercept and slope coefficients and the maximum intercept and slope coefficients.
-#' The intercept values are equally spaced around the outcome's mean. The slope coefficients are mirrored values, absolute values of both are identical.
+#' The intercept's minimum and maximum values are equally spaced around the outcome's mean. The slope coefficients are mirrored values, absolute values of both are identical.
 #' @export
 #'
 #' @seealso [assess()]
@@ -23,7 +23,10 @@
 #' @examples
 #' # Hospital length of stay predicting patient satisfaction survey
 #' # Executives believe lower los can increase survey scores by 1 point. Is that possible?
-#' print(maxb(x= hosprog$los, y= hosprog$survey)) # This helps execs set realistic goals
+#' # strong correlation of -0.83, maxb() and lm() should be close
+#' cor(x= hosprog$los, y= hosprog$survey)
+#' lm(hosprog$survey ~ hosprog$los) #intercept and slope within maxb() ranges
+#' print(maxb(x= hosprog$los, y= hosprog$survey)) # This helps leaders set realistic goals
 #'
 #' @importFrom stats sd
 #'
