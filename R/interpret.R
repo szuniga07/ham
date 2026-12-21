@@ -6,7 +6,7 @@
 #' values as well as modifying item scales. The interpretations are text comments associated
 #' with specific parameters of the various analyses.
 #'
-#' @param object alpha, assess, and Bayes class objects: alpha, ITS, DID, linear (ols) or logistic models,
+#' @param object alpha, assess, and Bayes class objects: alpha, ITS, DID, linear (ols) or logistic models, npv,
 #' and Dx and target (Bayes diagnostics and target setting).
 #' @param digits a non-null value for digits specifies the minimum number of significant digits
 #' to be printed in values. The default, NULL, uses 3. Non-integer values will be rounded down,
@@ -40,9 +40,15 @@
 #' blos1 <- Bayes(losmcmc, y="Dx", parameter="muOfY")
 #' interpret(blos1$Diagnostics, digits=5)
 #'
+#' # interpret NPV results
+#' project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
+#' maxrate = 0.40, step = 0.01)
+#' print(interpret(project1))
+#'
+
 interpret <- function(object, digits=NULL) {
 
-  if(any(class(object) %in% c("alpha","assess", "Dx", "target")) == FALSE) {stop("Error: Expecting 'alpha', 'assess', 'Dx', or 'target' class object.")}
+  if(any(class(object) %in% c("alpha","assess", "Dx", "target", "npv")) == FALSE) {stop("Error: Expecting 'alpha', 'assess', 'Dx', or 'target' class object.")}
   # Sets "assess" return objects to NULL for model, DID, ITS
   model <- NULL; did <- NULL; its <- NULL
   #Set default digits == 3
@@ -81,6 +87,7 @@ interpret <- function(object, digits=NULL) {
   if(any(class(object) %in% c("assess"))) interpret_type <- "assess"
   if(any(class(object) %in% c("Dx"))) interpret_type <- "Dx"
   if(any(class(object) %in% c("target"))) interpret_type <- "target"
+  if(any(class(object) %in% c("npv"))) interpret_type <- "npv"
 
   # OLS model #
   if("assess" %in% class(object) ) {
@@ -992,5 +999,19 @@ interpret <- function(object, digits=NULL) {
       class(z) <- c("interpret", "target", "ham", "list")
   }
   }
+
+  #NPV objects
+  if("npv" %in% class(object) ) {
+    NPV_overall <- paste0("The net present value (NPV) is ", format(round(object$NPV, digits), big.mark = ","), ". \nIt is the sum of the present value of all future cash flows \nminus the baseline investment. It's the amount the investment \nwill generate. We generally consider accepting financial \nplans in which NPV > 0. Often, NPV results supersede IRR and \npayback period.")
+    IRR_overall <- paste0("The internal rate of return (IRR) is ",  paste0(round(object$IRR, digits)* 100, "%"), ". \nIt is the discount rate in which NPV equals 0. We generally \nwant our IRR to be larger than our financial plan's discount \nrate and accept projects with discount rates that are lower \nthan the IRR.")
+    Payback_overall <- paste0("The payback period is ", round(object$Payback, digits), ". \nIt is the duration of time to payoff the initial, \nbaseline investment.")
+  }
+  if (interpret_type == "npv") {
+    if("npv" %in% class(object) ) {
+      z <- list(NPV_overall=NPV_overall, IRR_overall=IRR_overall, Payback_overall=Payback_overall)
+    class(z) <- c("interpret", "npv", "ham", "list")
+    }
+  }
+
   return(z)
 }

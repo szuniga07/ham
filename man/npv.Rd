@@ -38,5 +38,5 @@ Hopkinson, M. (2016). Net Present Value and Risk Modelling for Projects.
 Routledge Publishing. ISBN: 978-1-4724-5796-7.
 }
 \seealso{
-\code{\link[=plot.npv]{plot.npv()}} for a plot of the 'npv' class object.
+\code{\link[=print.alpha]{print.alpha()}}, \code{\link[=interpret]{interpret()}}, \code{\link[=plot.npv]{plot.npv()}} for a plot of the 'npv' class object.
 }

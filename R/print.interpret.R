@@ -261,4 +261,17 @@ print.interpret <- function(x, ...) {
     }
   }
 
+  # NPV
+  if("interpret" %in% class(object) ) {
+    if("npv" %in% class(object) ) {
+      cat("Interpretations: NPV", "\n" )
+      cat("--------------------", "\n" )
+      cat(object$NPV_overall, "\n" )
+      cat("\n" )
+      cat(object$IRR_overall , "\n" )
+      cat("\n" )
+      cat(object$Payback_overall , "\n" )
+    }
+  }
+
 }

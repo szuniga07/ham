@@ -12,7 +12,7 @@
 #' @return a list object with the NPV, IRR, Present Value, and payback period statistics and a data frame of the NPV schedule.
 #' @export
 #'
-#' @seealso [plot.npv()] for a plot of the 'npv' class object.
+#' @seealso [print.alpha()], [interpret()], [plot.npv()] for a plot of the 'npv' class object.
 #'
 #' @references
 #' Hopkinson, M. (2016). Net Present Value and Risk Modelling for Projects.

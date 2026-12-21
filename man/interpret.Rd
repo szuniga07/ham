@@ -7,7 +7,7 @@
 interpret(object, digits = NULL)
 }
 \arguments{
-\item{object}{alpha, assess, and Bayes class objects: alpha, ITS, DID, linear (ols) or logistic models,
+\item{object}{alpha, assess, and Bayes class objects: alpha, ITS, DID, linear (ols) or logistic models, npv,
 and Dx and target (Bayes diagnostics and target setting).}
 
 \item{digits}{a non-null value for digits specifies the minimum number of significant digits
@@ -45,6 +45,11 @@ interpret(hos3)$its
 # interpret Bayesian MCMC diagnostics
 blos1 <- Bayes(losmcmc, y="Dx", parameter="muOfY")
 interpret(blos1$Diagnostics, digits=5)
+
+# interpret NPV results
+project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
+maxrate = 0.40, step = 0.01)
+print(interpret(project1))
 
 }
 \seealso{

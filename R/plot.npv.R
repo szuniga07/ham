@@ -67,6 +67,11 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
                      xlim = NULL, ylim = NULL, tgt = NULL, tgtcol = "black", cex = NULL,
                      cex.axis = NULL, cex.lab = NULL, cex.legend = NULL, cex.main = NULL,
                      cex.sub = NULL, x.axis = NULL, y.axis = NULL, ...) {
+  if(!is.null(y)) {
+    if(length(x$FuturePV) != length(y$FuturePV)) {
+      stop("Error: Expecting both 'x' and 'y' to have the same number of elements in the 'future' argument of npv(). Please check if you need to include a future value of 0 to have the identical number of elements." )
+    }
+  }
   # Normalize input into a list of 1 or 2 'npv' objects
   if (inherits(x, "npv") && is.null(y)) {
     obj_list <- list(x)

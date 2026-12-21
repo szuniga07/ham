@@ -718,7 +718,33 @@ Based on our results, primarily the higher NPV of over $380,000, we go with the 
 
 <br>
 
-## 8. Discussion
+## 8. Maximum/Minimum Beta Coefficients from Simple Linear Regression
+
+A very helpful number to know is the maximum and minimum beta coefficients from a simple linear regression. Often times, executives in the hospital setting may try to use trend information routinely found in dashboards, reports, or spreadsheet software to set goals or assess progress. 
+
+By using maxb() results, we can calculate the intercept and regression slope we would expect from perfectly correlated data (positively or negatively) when there is one predictor and one outcome variable. 
+
+The purpose is to help decision-makers understand what is the total amount of change in an outcome we can possibly expect. This will help manage reasonable expectations, for example, the amount of expected health outcome change over time. maxb() produces slope coefficient values that are furthest from 0 (negative or positive) because a slope of 0 indicates no effect.
+
+Below is an example of hospital length of stay predicted by patient satisfaction survey results. Our executives believe 1 fewer day in length of stay (LOS) can increase survey scores by 1 point so they prepare to task hospital staff with the goal of substantially lower LOS. Is that possible?
+
+<br>
+
+```{r maxb 1}
+# Using maxb()
+print(maxb(x= hosprog$los, y= hosprog$survey))
+# linear regression results to compare
+print(lm(hosprog$survey ~ hosprog$los))
+```
+
+This helps execs set realistic goals. Based on 'maxBeta', we would say that even under the best circumstances in which there is a 1-to-1 impact of lower LOS on patient survey scores, we should not set high goals of lower LOS and not hold our clinical staff responsible for that type of change. At most, under perfectly correlated data, we would expect less than 1/2 point change in the survey score. 
+
+Notice that the regression results fit within the ranges found in maxb(), according to the level of correlation in the data. The executives feel that the negative coefficient for 'los' can be reversed with improved clinical effort and the maxb() results will shed light on this topic. 
+
+
+<br>
+
+## 9. Discussion
 
 The ham package can be helpful in identifying differences between intervention and control groups. And can help spot trends in the data with the group() function. 
 
@@ -736,6 +762,6 @@ Hopefully, the ham package can help you from start to finish in your study.
 
 <br>
 
-## 9. References
+## 10. References
 
 See Description for author list.
