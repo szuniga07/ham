@@ -1681,6 +1681,11 @@ New functions
   Return, Present Value, Payback Period, NPV Schedules, NPV Profiles,
   and Crossover Rate with npv().
 
+- Maximum and minimum beta coefficients: Helps show the range of
+  potential improvement of a predictor variable on outcome (simple
+  linear regression). This helps decision-makers understand the true
+  possibilities with maxb().
+
 - Added “Number Needed to Treat” to Bayes targets.
 
 Improved features
