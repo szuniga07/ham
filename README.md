@@ -1792,4 +1792,55 @@ plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV P
 
 <br>
 
+# Maximum/Minimum effects
+
+This is the Maximum/Minimum effects and intercepts we would expect in a
+simple linear regression with perfectly correlated data. This helps our
+leaders understand what the largest level of change we can expect for
+our outcome by our predictors (i.e., this is our best case scenario).
+For example, could expecting 1 fewer day in length of stay lead to 1
+extra point in the patient satisfaction survey?
+
+This data has a strong correlation of -0.83 so maxb() and lm() should be
+close.
+
+``` r
+# correlation
+cor(x= hosprog$los, y= hosprog$survey)
+#> [1] -0.8318028
+
+# simple linear regression
+lm(hosprog$survey ~ hosprog$los)
+#> 
+#> Call:
+#> lm(formula = hosprog$survey ~ hosprog$los)
+#> 
+#> Coefficients:
+#> (Intercept)  hosprog$los  
+#>      5.4861      -0.3441
+
+# maximum/minimum intercept and beta slope 
+print(maxb(x= hosprog$los, y= hosprog$survey)) 
+#> $minIntercept
+#> [1] 2.130796
+#> 
+#> $maxIntercept
+#> [1] 5.794204
+#> 
+#> $minBeta
+#> [1] -0.4136398
+#> 
+#> $maxBeta
+#> [1] 0.4136398
+#> 
+#> attr(,"class")
+#> [1] "maxb" "ham"  "list"
+```
+
+The intercept and slope are within maxb() ranges. This helps leaders set
+realistic goals, for example they shouldn’t expect such high levels of
+change in patient survey scores based on much lower length of stays. In
+the best case scenario, based on the maxb() results, we might see less
+than 1/2 a point difference in survey scores.
+
 <br>
