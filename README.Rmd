@@ -327,24 +327,9 @@ interpret(id22)$its
 ### 6. REVISIONS AND NEW ADDITIONS!
 </center>
 
-The following are corrections of errors and additions in the next version of ham. Plot options were fixed and overlooked additions were made like x- and y-axis labels, etc. 
+The following are corrections of errors and additions in the next version of ham.  
 
-###	plot.group
-1.	“main” argument not working, now fixed.
-2.	In plot.group, leave an option to graph either as the start or stop months for rolling months. Make stop as default
-3.	Add option for trend line of already aggregated data (i.e., basic trend line) with “asis” = TRUE argument
-4.	Add xlab and ylab
-
-###	plot.importance
-1.	Better plot set up so we can automatically see p-values on right margin
-2.	cex.txt
-3.	cex.label
-
-<center>
-## assess and plot.assess update
-</center>
-
-The most noticeable change was to add an option to allow as many interruptions as possible for Interrupted Time Series (ITS)
+An early change was to add an option to allow as many interruptions as possible for Interrupted Time Series (ITS)
 
 ### ITS unemployment example
 ```{r its unemployment}
@@ -368,35 +353,6 @@ for(i in 1:length(key_time)) {
 }
 ```
 
-<br>
-
-These and other changes included in version 1.2:
-
-###	assess
-1.	Create stagger argument for staggered intervention starts for DID and ITS
-2.	Create function to make multiple interruptions in ITS
-3.	Add object for the number of interruptions if it doesn’t already exist.
-4.	Create stop() for when there are less than 2 time points between periods (e.g., interrupt =c(3, 5, 7) works but not interrupt =c(3, 4, 5). Make suggestion to have at least 3 time points like interrupt =c(3, 6, 9)
-5.	ITS.Effects are only available for up to 2 interruptions, need it for as much as data permits
-6.	Subset data
-
-###	plot.assess
-1.	Create function to make multiple interruptions in ITS
-2.	Add in counterfactual for ITS models
-3.	xlab and ylab
-4.	Added target line(s) and target colors
-5.	Added y.axis
-
-###	itsEffect
-1.	Works for many interruptions
-
-###	interpret and print.interpret
-1.	Changes for ITS sgmt and mgmt for many interpretations can be as many as there are segments.
-
-<br>
-
-### alpha
-1.	Fixed missing data issue so that missing does crash the results. If I did an alpha for items 1-5 but had missing data within items 6-10, I would get NaNs because of my complete.cases argument. Now it will only consider items 1-5 so it provides real results.
 
 <br>
 <center>
@@ -763,7 +719,7 @@ plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV P
 
 # Maximum/Minimum effects
 
-This is the Maximum/Minimum effects and intercepts we would expect in a simple linear regression with perfectly correlated data. This helps our leaders understand what the largest level of change we can expect for our outcome by our predictors (i.e., this is our best case scenario). For example, could expecting 1 fewer day in length of stay lead to 1 extra point in the patient satisfaction survey? 
+This is the Maximum/Minimum intercepts and slopes we could expect in a simple linear regression with perfectly correlated data. This helps our leaders understand what the largest level of change we can expect for our outcome by our predictors (i.e., this is our best case scenario). For example, could expecting 1 fewer day in length of stay lead to 1 extra point in the patient satisfaction survey? 
 
 This data has a strong correlation of -0.83 so maxb() and lm() should be close.
 

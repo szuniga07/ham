@@ -722,7 +722,7 @@ Based on our results, primarily the higher NPV of over $380,000, we go with the 
 
 A very helpful number to know is the maximum and minimum beta coefficients from a simple linear regression. Often times, executives in the hospital setting may try to use trend information routinely found in dashboards, reports, or spreadsheet software to set goals or assess progress. 
 
-By using maxb() results, we can calculate the intercept and regression slope we would expect from perfectly correlated data (positively or negatively) when there is one predictor and one outcome variable. 
+By using maxb() results, we can calculate the intercept and regression slope we would expect from perfectly correlated data (positively or negatively) when there is one predictor and one outcome variable. It is important to note that there is no listwise deletion like that found in lm(). Missing data is excluded in x and y separately, without regard to the pairs found in rows of data to provide flexibility. In other words, results can vary depending on missing data. 
 
 The purpose is to help decision-makers understand what is the total amount of change in an outcome we can possibly expect. This will help manage reasonable expectations, for example, the amount of expected health outcome change over time. maxb() produces slope coefficient values that are furthest from 0 (negative or positive) because a slope of 0 indicates no effect.
 
@@ -731,8 +731,12 @@ Below is an example of hospital length of stay predicted by patient satisfaction
 <br>
 
 ```{r maxb 1}
+# There is a strong correlation, maxb() and lm() should be close
+print(cor(hosprog$los, hosprog$survey))
+
 # Using maxb()
 print(maxb(x= hosprog$los, y= hosprog$survey))
+
 # linear regression results to compare
 print(lm(hosprog$survey ~ hosprog$los))
 ```

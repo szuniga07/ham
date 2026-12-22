@@ -17,19 +17,20 @@ The intercept's minimum and maximum values are equally spaced around the outcome
 }
 \description{
 Calculates the equivalent of a simple linear regression's intercept and slope that we would expect from perfectly correlated numerical data (positively or negatively) when
-there is one predictor and one outcome variable and no missing data (i.e., uses pairwise missing data deletion). The purpose is to help decision-makers
+there is one predictor and one outcome variable and no missing data (i.e., excludes missing data for x and y separately, no listwise deletion). The purpose is to help decision-makers
 understand what is the extent of change in an outcome we could possibly expect. This will help manage expectations, for example, the amount of
-expected health outcome change over time. Produces slope coefficient values that are furthest from 0 (negative or positive)
-because a slope of 0 indicates 'minimal' or no effect. This may also help with Bayesian estimation when calculating the ranges of distributions
-for intercept and slope parameters.
+expected health outcome change over time. Produces slope coefficient values that are furthest from 0 (negative or positive) because a slope of 0 indicates 'minimal' or no effect.
+This may also help with Bayesian estimation when calculating the ranges of distributions for intercept and slope parameters.
 }
 \examples{
 # Hospital length of stay predicting patient satisfaction survey
 # Executives believe lower los can increase survey scores by 1 point. Is that possible?
-# strong correlation of -0.83, maxb() and lm() should be close
+# A strong correlation of -0.83, maxb() and lm() should be close
 cor(x= hosprog$los, y= hosprog$survey)
-lm(hosprog$survey ~ hosprog$los) #intercept and slope within maxb() ranges
-print(maxb(x= hosprog$los, y= hosprog$survey)) # This helps leaders set realistic goals
+# intercept and slope are within maxb() ranges
+lm(hosprog$survey ~ hosprog$los)
+# The maxb results help leaders set realistic goals, 1 point is too high of a goal
+print(maxb(x= hosprog$los, y= hosprog$survey))
 
 }
 \references{

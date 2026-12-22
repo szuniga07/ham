@@ -13,9 +13,10 @@ Description: Conducts analyses for healthcare program evaluations or interventio
     propensity score models, top-coding of model outcome variables, and 
     can return new data with the newly formed variables. Conducts Bayesian 
     analysis summaries and graphs, decision curve analysis, and produces some 
-    Shewhart control charts. Also performs Cronbach's  alpha for various scale 
-    items (e.g., survey questions). See Github URL for examples in the README 
-    file. For more details on the statistical methods, see 
+    Shewhart and alternative control charts. Also performs Cronbach's  alpha for various scale 
+    items (e.g., survey questions). And provides some finanacial plan summary statistics such as 
+    Net Present Value to help compare intervention programs and traditional care. See Github URL 
+    for examples in the README file. For more details on the statistical methods, see 
     Allen & Yen (1979, ISBN:0-8185-0283-5), 
     Angrist & Pischke (2009, ISBN:9780691120355), 
     Cohen (1988, ISBN:0-8058-0283-5),
