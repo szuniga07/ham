@@ -1765,6 +1765,15 @@ print(maxb(x= hosprog$los, y= hosprog$survey))
 #> $maxBeta
 #> [1] 0.4136398
 #> 
+#> $rangeX
+#> [1]  1.00000 13.39265
+#> 
+#> $rangeY
+#> [1] 2.6 5.0
+#> 
+#> $correlation
+#> [1] -0.8318028
+#> 
 #> attr(,"class")
 #> [1] "maxb" "ham"  "list"
 ```
@@ -1774,5 +1783,11 @@ realistic goals, for example they shouldn’t expect such high levels of
 change in patient survey scores based on much lower length of stays. In
 the best case scenario, based on the maxb() results, we might see less
 than 1/2 a point difference in survey scores.
+
+``` r
+plot(maxb(x= hosprog$los, y= hosprog$survey))
+```
+
+<img src="man/figures/README-plotmaxb2-1.png" width="100%" />
 
 <br>

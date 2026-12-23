@@ -8,7 +8,7 @@
 #' graphical parameters of mar=c(4.2, 2, 3.5, 3) and oma = c(0, 0, 0, 3).
 #'
 #' @param x importance object.
-#' @param y not currently used.
+#' @param y not currently used, default is NULL.
 #' @param main overall title for the plot, default is 'Variable Importance'.
 #' @param cex the character size to be used. Setting cex to a value smaller than 1
 #' can be a useful way of avoiding label overlap. This sets the actual size,

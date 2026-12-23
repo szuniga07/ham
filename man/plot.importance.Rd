@@ -20,7 +20,7 @@
 \arguments{
 \item{x}{importance object.}
 
-\item{y}{not currently used.}
+\item{y}{not currently used, default is NULL.}
 
 \item{main}{overall title for the plot, default is 'Variable Importance'.}
 

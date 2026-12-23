@@ -10,10 +10,12 @@
 #' @param y multiple element numeric vector that represents the outcome variable (or dependent variable or response variable).
 #'
 #' @return a list object with the minimum intercept and slope coefficients and the maximum intercept and slope coefficients.
-#' The intercept's minimum and maximum values are equally spaced around the outcome's mean. The slope coefficients are mirrored values, absolute values of both are identical.
+#' Includes the Pearson correlation ('pairwise.complete.obs') and range of x and y for graphing purposes. The intercept's
+#' minimum and maximum values are equally spaced around the outcome's mean. The slope coefficients are mirrored values,
+#' absolute values of both are identical.
 #' @export
 #'
-#' @seealso [assess()]
+#' @seealso [plot.maxb()] for graphing.
 #'
 #' @references
 #' Kruschke, J. (2014). Doing Bayesian Data Analysis: A Tutorial with R, JAGS, and
@@ -29,7 +31,7 @@
 #' # The maxb results help leaders set realistic goals, 1 point is too high of a goal
 #' print(maxb(x= hosprog$los, y= hosprog$survey))
 #'
-#' @importFrom stats sd
+#' @importFrom stats sd cor
 #'
 
 maxb <- function(x, y) {
@@ -50,7 +52,10 @@ maxb <- function(x, y) {
     minIntercept = minIntercept,
     maxIntercept = maxIntercept,
     minBeta = minBeta,
-    maxBeta = maxBeta
+    maxBeta = maxBeta,
+    rangeX= range(x, na.rm = TRUE),
+    rangeY= range(y, na.rm = TRUE),
+    correlation= cor(x, y, use = "pairwise.complete.obs")
   )
   # Assign classes
   class(maxb_list) <- c("maxb","ham", "list")

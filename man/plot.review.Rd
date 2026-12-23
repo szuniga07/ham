@@ -38,7 +38,7 @@
 review(my_regression$model) unless using ITS or DID models (e.g., my_did_model$DID). For model objects from
 lm(), glm(), or coxph(), use review(my_model).}
 
-\item{y}{not currently used.}
+\item{y}{not currently used, default is NULL.}
 
 \item{main}{overall title for the plot, default is NULL which then lists 'review' for OLS regression or the type
 of summary statistic such as 'Odds Ratio' (logistic), 'Incidence Rate Ratio' (Poisson), or 'Hazard Ratio' (Cox).}

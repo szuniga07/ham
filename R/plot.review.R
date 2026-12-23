@@ -12,7 +12,7 @@
 #' @param x review object from assess() model or lm(), glm(), and coxph() models. For assess objects, use
 #' review(my_regression$model) unless using ITS or DID models (e.g., my_did_model$DID). For model objects from
 #' lm(), glm(), or coxph(), use review(my_model).
-#' @param y not currently used.
+#' @param y not currently used, default is NULL.
 #' @param main overall title for the plot, default is NULL which then lists 'review' for OLS regression or the type
 #' of summary statistic such as 'Odds Ratio' (logistic), 'Incidence Rate Ratio' (Poisson), or 'Hazard Ratio' (Cox).
 #' @param sub a character vector for the subtitle of the plot, default is NULL which then lists the outcome name.

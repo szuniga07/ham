@@ -13,7 +13,9 @@ maxb(x, y)
 }
 \value{
 a list object with the minimum intercept and slope coefficients and the maximum intercept and slope coefficients.
-The intercept's minimum and maximum values are equally spaced around the outcome's mean. The slope coefficients are mirrored values, absolute values of both are identical.
+Includes the Pearson correlation ('pairwise.complete.obs') and range of x and y for graphing purposes. The intercept's
+minimum and maximum values are equally spaced around the outcome's mean. The slope coefficients are mirrored values,
+absolute values of both are identical.
 }
 \description{
 Calculates the equivalent of a simple linear regression's intercept and slope that we would expect from perfectly correlated numerical data (positively or negatively) when
@@ -38,5 +40,5 @@ Kruschke, J. (2014). Doing Bayesian Data Analysis: A Tutorial with R, JAGS, and
 Stan, Second Edition. New York: Academic Press. ISBN: 9780124058880
 }
 \seealso{
-\code{\link[=assess]{assess()}}
+\code{\link[=plot.maxb]{plot.maxb()}} for graphing.
 }

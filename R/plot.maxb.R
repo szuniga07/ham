@@ -1,0 +1,99 @@
+#' Plot of trend lines using the maximum/minimum intercept and slope, equivalent to a simple
+#'
+#' Plots a maxb class object. Produces a graph that places linear prediction lines based on
+#' maximum and minimum beta coefficients, calculated along the range of observed x values from
+#' the maxb object. According to Kruschke (2014), credible values of the slope and intercept
+#' parameters tend to be strongly correlated. All regression lines must go through the midst of
+#' the data and if the slope is steep, then the y intercept is low, at a large negative value.
+#' But if the slope is not so steep, then the y intercept is not so low (i.e., is higher).
+#' The credible slopes and intercepts trade off. The correlation of the credible values of the
+#' slope and intercept is extremely strong. Therefore, this plot uses combinations of low intercepts
+#' and high slopes with high intercepts and low slopes.
+#'
+#' @param x maxb object.
+#' @param y not currently used, default is NULL.
+#' @param xlab character vector name for x. Default is 'X'.
+#' @param ylab character vector name for y. Default is 'Y'.
+#' @param main overall title for the plot, default is NULL.
+#' @param digits a non-null value for digits specifies the minimum number of significant digits
+#' to be printed in coefficient values. The default is 3. Non-integer values will be rounded down,
+#' and only values greater than or equal to 1 and no greater than 22 are accepted.
+#' @param ... additional arguments.
+#'
+#' @return a plot of predicted trend lines using the maximum and minimum intercepts and slopes.
+#' By default, lists the beta coefficients and correlation between the observed x and y variables
+#' used in the maxb class object.
+#'
+#' @importFrom graphics plot
+#' @export
+#'
+#' @seealso [maxb()] for the 'maxb' class object.
+#'
+#' @references
+#' Kruschke, J. (2014). Doing Bayesian Data Analysis: A Tutorial with R, JAGS, and
+#' Stan, Second Edition. New York: Academic Press. ISBN: 9780124058880
+#'
+#' @examples
+#' # Hospital length of stay predicting patient satisfaction survey
+#' # The plot helps leaders set realistic goals, 1 point is too high of a goal (see B1)
+#' plot(maxb(x= hosprog$los, y= hosprog$survey))
+#'
+
+plot.maxb <- function(x, y=NULL, xlab = "X", ylab = "Y",
+                       main= NULL, digits= 3, ...) {
+
+  if (any(class(x) == "maxb") == FALSE) {stop("Error: Expecting maxb class object." )}
+
+  if(!is.null(main)) {
+    main <- main
+  } else {
+    main <- paste0("Max/Min B[0] + B[1] (X-Y R= ", round(x$correlation, 2), ")")
+  }
+
+  ## set ranges ##
+  # Low intercept, high slope
+  lh_Y <- x$minIntercept + x$maxBeta * (x$rangeX)
+  # High intercept, low slope
+  hl_Y <- x$maxIntercept + x$minBeta * (x$rangeX)
+
+  plot(
+    NA,
+    xlim = x$rangeX,
+    ylim = c(min(lh_Y, hl_Y), max(lh_Y, hl_Y)),
+    xlab = xlab,
+    ylab = ylab,
+    main = main, cex.main=1.5, cex.axis=1.5, cex.lab=1.2,
+    ...
+  )
+
+  # Get predicted Y based on high/low slopes and intercepts using existing X
+  # Low intercept, high slope
+  lh_Y <- x$minIntercept + x$maxBeta * (x$rangeX)
+
+  # High intercept, low slope
+  hl_Y <- x$maxIntercept + x$minBeta * (x$rangeX)
+
+  # Draw Line 1: low intercept, high slope
+  segments(
+    x0 = x$rangeX[1], y0 = lh_Y[1],
+    x1 = x$rangeX[2], y1 = lh_Y[2],
+    col = "blue",
+    lwd = 7
+  )
+
+  # Draw Line 1: low intercept, high slope
+  segments(
+    x0 = x$rangeX[1], y0 = hl_Y[1],
+    x1 = x$rangeX[2], y1 = hl_Y[2],
+    col = "red",
+    lwd = 7
+  )
+
+  legend_label_names <- c(paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"),
+                          paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"))
+  # Add legend for both lines
+  legend(
+    "top", legend = legend_label_names,
+    col = c("blue", "red"), lwd = 4, lty = 1, bty = "n" , cex=1.5)
+}
+

@@ -743,6 +743,10 @@ print(lm(hosprog$survey ~ hosprog$los))
 
 This helps execs set realistic goals. Based on 'maxBeta', we would say that even under the best circumstances in which there is a 1-to-1 impact of lower LOS on patient survey scores, we should not set high goals of lower LOS and not hold our clinical staff responsible for that type of change. At most, under perfectly correlated data, we would expect less than 1/2 point change in the survey score. 
 
+```{r plotmaxb1, fig.dim = c(7.5, 5.25)}
+plot(maxb(x= hosprog$los, y= hosprog$survey))
+```
+
 Notice that the regression results fit within the ranges found in maxb(), according to the level of correlation in the data. The executives feel that the negative coefficient for 'los' can be reversed with improved clinical effort and the maxb() results will shed light on this topic. 
 
 
