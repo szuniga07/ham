@@ -33,11 +33,11 @@ Plots a maxb class object. Produces a graph that places linear prediction lines 
 maximum and minimum beta coefficients, calculated along the range of observed x values from
 the maxb object. According to Kruschke (2014), credible values of the slope and intercept
 parameters tend to be strongly correlated. All regression lines must go through the midst of
-the data and if the slope is steep, then the y intercept is low, at a large negative value.
-But if the slope is not so steep, then the y intercept is not so low (i.e., is higher).
-The credible slopes and intercepts trade off. The correlation of the credible values of the
-slope and intercept is extremely strong. Therefore, this plot uses combinations of low intercepts
-and high slopes with high intercepts and low slopes.
+the data and if the slope is steep, then the y intercept is low. But if the slope is not so steep,
+then the y intercept is not so low (i.e., is higher). And if the slope is very low, the intercept is
+intercept is very high. The credible slopes and intercepts trade off. The correlation of the credible
+values of the slope and intercept is extremely strong. Therefore, this plot uses combinations of low
+intercepts and high slopes with high intercepts and low slopes.
 }
 \examples{
 # Hospital length of stay predicting patient satisfaction survey

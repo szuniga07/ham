@@ -7,22 +7,23 @@
 maxb(x, y)
 }
 \arguments{
-\item{x}{multiple element numeric vector that represents the predictor variable (or independent variable or explanatory variable).}
+\item{x}{multiple element numeric vector of equal length to y that represents the predictor variable (or independent variable or explanatory variable).}
 
-\item{y}{multiple element numeric vector that represents the outcome variable (or dependent variable or response variable).}
+\item{y}{multiple element numeric vector of equal length to x that represents the outcome variable (or dependent variable or response variable).}
 }
 \value{
 a list object with the minimum intercept and slope coefficients and the maximum intercept and slope coefficients.
-Includes the Pearson correlation ('pairwise.complete.obs') and range of x and y for graphing purposes. The intercept's
+Includes the Pearson correlation (use= 'complete.obs') and ranges of x and y for graphing purposes. The intercept's
 minimum and maximum values are equally spaced around the outcome's mean. The slope coefficients are mirrored values,
-absolute values of both are identical.
+absolute values of both are identical. The intercepts = mean(y) +/- (sd(y) / sd(x)) \* mean(x). The slopes = sd(y) / sd(x) \* +/-1.
 }
 \description{
-Calculates the equivalent of a simple linear regression's intercept and slope that we would expect from perfectly correlated numerical data (positively or negatively) when
-there is one predictor and one outcome variable and no missing data (i.e., excludes missing data for x and y separately, no listwise deletion). The purpose is to help decision-makers
-understand what is the extent of change in an outcome we could possibly expect. This will help manage expectations, for example, the amount of
-expected health outcome change over time. Produces slope coefficient values that are furthest from 0 (negative or positive) because a slope of 0 indicates 'minimal' or no effect.
-This may also help with Bayesian estimation when calculating the ranges of distributions for intercept and slope parameters.
+Calculates the equivalent of a simple linear regression's intercept and slope that we would expect from perfectly correlated numerical data
+(positively or negatively) when there is one predictor and one outcome variable (using listwise deletion). The purpose is to help decision-makers
+understand what is the extent of change in an outcome we could possibly expect. This will help manage expectations, for example, the realistic
+amount of expected health outcome change over time. Produces slope coefficient values that are furthest from 0 (negative or positive) because a slope
+of 0 indicates 'minimal' or no effect while the minimum effect represents the value when there is a perfect negative correlation. This may also help
+with Bayesian estimation when calculating the ranges of distributions for intercept and slope parameters.
 }
 \examples{
 # Hospital length of stay predicting patient satisfaction survey
@@ -31,8 +32,8 @@ This may also help with Bayesian estimation when calculating the ranges of distr
 cor(x= hosprog$los, y= hosprog$survey)
 # intercept and slope are within maxb() ranges
 lm(hosprog$survey ~ hosprog$los)
-# The maxb results help leaders set realistic goals, 1 point is too high of a goal
-print(maxb(x= hosprog$los, y= hosprog$survey))
+# Results help leaders set realistic goals, 1 point is much too high of a goal
+print(maxb(x= hosprog$los, y= hosprog$survey)[c("minBeta", "maxBeta")])
 
 }
 \references{
