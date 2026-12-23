@@ -47,7 +47,7 @@ plot.maxb <- function(x, y=NULL, xlab = "X", ylab = "Y",
   if(!is.null(main)) {
     main <- main
   } else {
-    main <- paste0("Max/Min B[0] + B[1] (X-Y R= ", round(x$correlation, 2), ")")
+    main <- paste0("Max/Min B[0] + B[1] (R = ", round(x$correlation, 2), ")")
   }
 
   ## set ranges ##
@@ -89,11 +89,10 @@ plot.maxb <- function(x, y=NULL, xlab = "X", ylab = "Y",
     lwd = 7
   )
 
-  legend_label_names <- c(paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"),
-                          paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"))
+  legend_label_names <- c(paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"),
+                          paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"))
   # Add legend for both lines
-  legend(
-    "top", legend = legend_label_names,
-    col = c("blue", "red"), lwd = 4, lty = 1, bty = "n" , cex=1.5)
+  legend( "top", legend = legend_label_names,
+    col = c("red", "blue"), lwd = 4, lty = 1, bty = "n" , cex=1.5)
 }
 
