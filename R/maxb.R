@@ -40,8 +40,9 @@ maxb <- function(x, y) {
     stop("Error: Both 'x' and 'y' must be numeric class data.")
   }
   #Get complete cases from missing data
-  x <- x[complete.cases(cbind(x, y))]
-  y <- y[complete.cases(cbind(x, y))]
+  xy_cases <- complete.cases(cbind(x, y))
+  x <- x[xy_cases]
+  y <- y[xy_cases]
 
   #Intercepts
   maxIntercept <- mean(y, na.rm=TRUE) + (sd(y, na.rm=TRUE) / sd(x, na.rm=TRUE)) * mean(x, na.rm=TRUE)

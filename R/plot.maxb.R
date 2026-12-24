@@ -101,7 +101,7 @@ plot.maxb <- function(x, y=NULL, xlab = "X", ylab = "Y", main= NULL, add.trend=F
     abline(x$model, col = "black", lwd = 2, lty=3)
     legend_label_names <- c(paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"),
                             paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"),
-                            paste0("Regression line (B0= ", signif(x$model[[1]][1], digits =digits), ", B1= ",
+                            paste0("Regression (B0= ", signif(x$model[[1]][1], digits =digits), ", B1= ",
                                    signif(x$model[[1]][2], digits =digits),")"))
     legend(add.legend, legend = legend_label_names,
            col = c("red", "blue", "black"), lwd = 4, lty = c(1,1,3), bty = "n" , cex=cex.legend)
