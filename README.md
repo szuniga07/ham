@@ -1774,6 +1774,16 @@ print(maxb(x= hosprog$los, y= hosprog$survey))
 #> $correlation
 #> [1] -0.8318028
 #> 
+#> $model
+#> 
+#> Call:
+#> lm(formula = y ~ x)
+#> 
+#> Coefficients:
+#> (Intercept)            x  
+#>      5.4861      -0.3441  
+#> 
+#> 
 #> attr(,"class")
 #> [1] "maxb" "ham"  "list"
 ```
@@ -1785,7 +1795,8 @@ the best case scenario, based on the maxb() results, we might see less
 than 1/2 a point difference in survey scores.
 
 ``` r
-plot(maxb(x= hosprog$los, y= hosprog$survey))
+plot(maxb(x= hosprog$los, y= hosprog$survey), add.trend=TRUE, 
+     add.legend="topleft", cex.legend=1.2)
 ```
 
 <img src="man/figures/README-plotmaxb2-1.png" width="100%" />

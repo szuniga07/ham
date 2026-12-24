@@ -2,9 +2,20 @@
 % Please edit documentation in R/plot.maxb.R
 \name{plot.maxb}
 \alias{plot.maxb}
-\title{Plot of trend lines using the maximum/minimum intercept and slope, equivalent to a simple}
+\title{Plot of trend lines using the maximum/minimum intercept and slope to show possible range in perfectly correlated data}
 \usage{
-\method{plot}{maxb}(x, y = NULL, xlab = "X", ylab = "Y", main = NULL, digits = 3, ...)
+\method{plot}{maxb}(
+  x,
+  y = NULL,
+  xlab = "X",
+  ylab = "Y",
+  main = NULL,
+  add.trend = FALSE,
+  add.legend = "top",
+  cex.legend = 1.5,
+  digits = 3,
+  ...
+)
 }
 \arguments{
 \item{x}{maxb object.}
@@ -16,6 +27,13 @@
 \item{ylab}{character vector name for y. Default is 'Y'.}
 
 \item{main}{overall title for the plot, default is NULL.}
+
+\item{add.trend}{logical TRUE or FALSE that indicates to add a simple linear regression
+trend line of y ~ x to compare with the maximum and minimum trend lines. Default is FALSE.}
+
+\item{add.legend}{single character element to add a legend by selecting the location as "bottomright", "bottom", "bottomleft", "left", "topleft", "top", "topright", "right", "center". Default is "top".}
+
+\item{cex.legend}{The magnification to be used for the legend added into the plot relative to the current setting of 1. Default is 1.5.}
 
 \item{digits}{a non-null value for digits specifies the minimum number of significant digits
 to be printed in coefficient values. The default is 3. Non-integer values will be rounded down,
@@ -43,6 +61,9 @@ intercepts and high slopes with high intercepts and low slopes.
 # Hospital length of stay predicting patient satisfaction survey
 # The plot helps leaders set realistic goals, 1 point is too high of a goal (see B1)
 plot(maxb(x= hosprog$los, y= hosprog$survey))
+# with additional options
+plot(maxb(x= hosprog$los, y= hosprog$survey),
+add.trend=TRUE, add.legend="topleft", cex.legend=3)
 
 }
 \references{

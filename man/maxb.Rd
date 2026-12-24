@@ -13,7 +13,7 @@ maxb(x, y)
 }
 \value{
 a list object with the minimum intercept and slope coefficients and the maximum intercept and slope coefficients.
-Includes the Pearson correlation (use= 'complete.obs') and ranges of x and y for graphing purposes. The intercept's
+Includes the Pearson correlation (use= 'complete.obs'), simple linear regression model, and ranges of x and y for graphing purposes. The intercept's
 minimum and maximum values are equally spaced around the outcome's mean. The slope coefficients are mirrored values,
 absolute values of both are identical. The intercepts = mean(y) +/- (sd(y) / sd(x)) \* mean(x). The slopes = sd(y) / sd(x) \* +/-1.
 }

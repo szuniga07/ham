@@ -737,7 +737,8 @@ print(maxb(x= hosprog$los, y= hosprog$survey))
 The intercept and slope are within maxb() ranges. This helps leaders set realistic goals, for example they shouldn't expect such high levels of change in patient survey scores based on much lower length of stays. In the best case scenario, based on the maxb() results, we might see less than 1/2 a point difference in survey scores.
 
 ```{r plotmaxb2, fig.dim = c(7.5, 5.25)}
-plot(maxb(x= hosprog$los, y= hosprog$survey))
+plot(maxb(x= hosprog$los, y= hosprog$survey), add.trend=TRUE, 
+     add.legend="topleft", cex.legend=1.2)
 ```
 
 

@@ -1,4 +1,4 @@
-#' Plot of trend lines using the maximum/minimum intercept and slope, equivalent to a simple
+#' Plot of trend lines using the maximum/minimum intercept and slope to show possible range in perfectly correlated data
 #'
 #' Plots a maxb class object. Produces a graph that places linear prediction lines based on
 #' maximum and minimum beta coefficients, calculated along the range of observed x values from
@@ -15,6 +15,10 @@
 #' @param xlab character vector name for x. Default is 'X'.
 #' @param ylab character vector name for y. Default is 'Y'.
 #' @param main overall title for the plot, default is NULL.
+#' @param add.trend logical TRUE or FALSE that indicates to add a simple linear regression
+#' trend line of y ~ x to compare with the maximum and minimum trend lines. Default is FALSE.
+#' @param add.legend single character element to add a legend by selecting the location as "bottomright", "bottom", "bottomleft", "left", "topleft", "top", "topright", "right", "center". Default is "top".
+#' @param cex.legend The magnification to be used for the legend added into the plot relative to the current setting of 1. Default is 1.5.
 #' @param digits a non-null value for digits specifies the minimum number of significant digits
 #' to be printed in coefficient values. The default is 3. Non-integer values will be rounded down,
 #' and only values greater than or equal to 1 and no greater than 22 are accepted.
@@ -37,10 +41,13 @@
 #' # Hospital length of stay predicting patient satisfaction survey
 #' # The plot helps leaders set realistic goals, 1 point is too high of a goal (see B1)
 #' plot(maxb(x= hosprog$los, y= hosprog$survey))
+#' # with additional options
+#' plot(maxb(x= hosprog$los, y= hosprog$survey),
+#' add.trend=TRUE, add.legend="topleft", cex.legend=3)
 #'
 
-plot.maxb <- function(x, y=NULL, xlab = "X", ylab = "Y",
-                       main= NULL, digits= 3, ...) {
+plot.maxb <- function(x, y=NULL, xlab = "X", ylab = "Y", main= NULL, add.trend=FALSE,
+                      add.legend= "top", cex.legend= 1.5, digits= 3, ...) {
 
   if (any(class(x) == "maxb") == FALSE) {stop("Error: Expecting maxb class object." )}
 
@@ -89,10 +96,22 @@ plot.maxb <- function(x, y=NULL, xlab = "X", ylab = "Y",
     lwd = 7
   )
 
-  legend_label_names <- c(paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"),
-                          paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"))
-  # Add legend for both lines
-  legend( "top", legend = legend_label_names,
-    col = c("red", "blue"), lwd = 4, lty = 1, bty = "n" , cex=1.5)
+  # Add regression line
+  if(add.trend== TRUE) {
+    abline(x$model, col = "black", lwd = 2, lty=3)
+    legend_label_names <- c(paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"),
+                            paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"),
+                            paste0("Regression line (B0= ", signif(x$model[[1]][1], digits =digits), ", B1= ",
+                                   signif(x$model[[1]][2], digits =digits),")"))
+    legend(add.legend, legend = legend_label_names,
+           col = c("red", "blue", "black"), lwd = 4, lty = c(1,1,3), bty = "n" , cex=cex.legend)
+  }
+  if(add.trend== FALSE) {
+    legend_label_names <- c(paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"),
+                            paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"))
+    legend(add.legend, legend = legend_label_names,
+           col = c("red", "blue"), lwd = 4, lty = 1, bty = "n" , cex=cex.legend)
+  }
+
 }
 
