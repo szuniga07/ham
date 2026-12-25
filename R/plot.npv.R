@@ -32,6 +32,7 @@
 #' @param ... additional arguments.
 #'
 #' @return a list object with the NPV, IRR, Present Value, and payback period statistics and a data frame of the NPV schedule.
+#' The black triangle represents the location of the crossover rate when 2 NPV profiles are graphed.
 #' @export
 #'
 #' @seealso [npv()] for the 'npv' class object.
@@ -46,7 +47,7 @@
 #' # patient satisfaction survey results. We check to see how our $1 million investment pays off.
 #' project1 <- npv(rate=0.15, invest=1000000, future=c(750000, 500000, 250000, 200000, 100000),
 #' maxrate = 0.40, step = 0.01)
-#' plot(x= project1)
+#' plot(x= project1) # black triangle highlights the crossover rate
 #'
 #' # We now compare with project 2 which has a lower initial investment but a lower return.
 #' # However, the return reduces at a less steep amount. Which is a better investment?

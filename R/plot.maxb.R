@@ -25,8 +25,8 @@
 #' @param ... additional arguments.
 #'
 #' @return a plot of predicted trend lines using the maximum and minimum intercepts and slopes.
-#' By default, lists the beta coefficients and correlation between the observed x and y variables
-#' used in the maxb class object.
+#' By default, lists the minimum/maximum coefficients, regression coefficients from observed data,
+#' and correlation between the observed x and y variables used in the maxb class object.
 #'
 #' @importFrom graphics plot
 #' @export

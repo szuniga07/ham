@@ -706,7 +706,7 @@ maxrate = 0.40, step = 0.01)
 
 <br>
 
-# Comapre projects, the new intervention has a higher NPV
+# Comapre projects, intervention's higher NPV 
 
 ```{r plotNPV2, fig.dim = c(8.5, 5.5)}
 plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV Profile: Project comparison",
@@ -715,7 +715,7 @@ plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV P
      lwd=9, col=c("orange", "skyblue"), tgt=250000, tgtcol="red")
 ```
 
-To learn more about the different values, we can use interpret(). We'll learn more about the intervention program.
+The black triangle represents the location of the crossover rate when 2 NPV profiles are graphed. To learn more about the different values, we can use interpret(). We'll learn more about the intervention program.
 
 ```{r npv interpret 1}
 # Intervention program

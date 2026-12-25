@@ -43,8 +43,8 @@ and only values greater than or equal to 1 and no greater than 22 are accepted.}
 }
 \value{
 a plot of predicted trend lines using the maximum and minimum intercepts and slopes.
-By default, lists the beta coefficients and correlation between the observed x and y variables
-used in the maxb class object.
+By default, lists the minimum/maximum coefficients, regression coefficients from observed data,
+and correlation between the observed x and y variables used in the maxb class object.
 }
 \description{
 Plots a maxb class object. Produces a graph that places linear prediction lines based on

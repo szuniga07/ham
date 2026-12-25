@@ -712,7 +712,7 @@ plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV P
      lwd=9, col=c("orange", "skyblue"), tgt=250000, tgtcol="red")
 ```
 
-The graph and individual project results show that although the intervention program has a lower IRR and a longer payback period, it has a higher NPV at lower discount rates, including our 15% rate. With limited resources and many competing needs, the finance department has set a target for NPV at $250,000 which we see we have met (horizontal red line). 
+The graph and individual project results show that although the intervention program has a lower IRR and a longer payback period, it has a higher NPV at lower discount rates, including our 15% rate. With limited resources and many competing needs, the finance department has set a target for NPV at $250,000 which we see we have met (horizontal red line). The black triangle represents the location of the crossover rate when 2 NPV profiles are graphed.
 
 Based on our results, primarily the higher NPV of over $380,000, we go with the intervention program. The crossover rate of 17.6% reinforces our understanding because our finance department is confident in the 15% discount rate they selected.
 
