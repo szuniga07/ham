@@ -164,7 +164,7 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
     }
   }
 
-  # Calculate crossover rate when 2 projects are provided
+  # Calculate crossover rate and NPV level when 2 projects are provided
   if (length(obj_list) == 2) {
     p1 <- obj_list[[1]]
     p2 <- obj_list[[2]]
@@ -197,8 +197,13 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
         npv_diff_fn,
         interval = c(rate_grid[idx], rate_grid[idx + 1])
       )$root
+
+      # Evaluate Project 1's NPV at the exact crossover rate
+      p1_signed <- c(-p1$Model[1], p1$Model[-1])
+      crossover_y <- sum(p1_signed / (1 + crossover_rate)^t_idx)
     } else {
-      crossover_rate <- NA
+      crossover_rate  <- NA
+      crossover_y <- NA
     }
 
     if (is.na(crossover_rate) || crossover_rate < 0) {
@@ -220,7 +225,7 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
     cex = cex, cex.axis = cex.axis, cex.lab = cex.lab, cex.main = cex.main,
     cex.sub = cex.sub, sub = sub, axes = FALSE, ...
   )
-  title(xlab = xlab, line = 2.25, cex.lab=cex.lab)
+  title(xlab = xlab, line = 2.25, cex.lab = cex.lab)
   axis(1, at = pretty(all_rates), labels = x.axis, cex.axis = cex.axis)
   axis(2, at = pretty(all_npvs), labels = y.axis, cex.axis = cex.axis)
   grid(col = "gray85", lty = "dotted")
@@ -250,12 +255,26 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
     }
   }
 
-  legend( "topright", legend = sprintf( "%s (NPV: %s, IRR: %.2f%%, Payback: %.2f)",
-    label, format( round(vapply(obj_list, function(item) item$NPV, numeric(1)), 0),
-      big.mark = ",", scientific = FALSE, trim = TRUE ),
-    vapply(obj_list, function(item) item$IRR * 100, numeric(1)),
-    vapply(obj_list, function(item) item$Payback, numeric(1))),
-  col = colors, cex = cex.legend, lwd = lwd, pch = 19, bty = "n")
+  # Add crossover rate point when 2 projects intersect
+  if (length(obj_list) == 2 && !is.na(crossover_rate) && crossover_rate >= 0) {
+    points(x = crossover_rate, y= crossover_y, pch= 17, col= "black", cex=cex )
+  }
+
+  legend(
+    "topright",
+    legend = sprintf(
+      "%s (NPV: %s, IRR: %.2f%%, Payback: %.2f)",
+      label,
+      format(
+        round(vapply(obj_list, function(item) item$NPV, numeric(1)), 0),
+        big.mark = ",", scientific = FALSE, trim = TRUE
+      ),
+      vapply(obj_list, function(item) item$IRR * 100, numeric(1)),
+      vapply(obj_list, function(item) item$Payback, numeric(1))
+    ),
+    col = colors, cex = cex.legend, lwd = lwd, pch = 19, bty = "n"
+  )
   box()
 }
+
 
