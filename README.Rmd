@@ -715,6 +715,13 @@ plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV P
      lwd=9, col=c("orange", "skyblue"), tgt=250000, tgtcol="red")
 ```
 
+To learn more about the different values, we can use interpret(). We'll learn more about the intervention program.
+
+```{r npv interpret 1}
+# Intervention program
+print(interpret(project2))
+```
+
 <br>
 
 # Maximum/Minimum effects
@@ -740,7 +747,6 @@ The intercept and slope are within maxb() ranges. This helps leaders set realist
 plot(maxb(x= hosprog$los, y= hosprog$survey), add.trend=TRUE, 
      add.legend="topleft", cex.legend=1.2)
 ```
-
 
 <br>
 
