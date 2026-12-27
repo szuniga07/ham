@@ -1497,7 +1497,7 @@ interpret(btarget1$Target, digits=3)
 #> & 'kappa') and 95% Highest Density Intervals [HDI Low, HDI High]: 
 #> NA 
 #> 
-#> Cohen's h effect sizes may help understand the difference in potential 
+#> Cohen's h effect size may help understand the difference in potential 
 #> targets, adjusted for the distance to 0 or 1. And the number needed 
 #> to treat (NNT) helps us understand the level of effort needed to impact 
 #> our outcome (e.g., to reach the target when NNT= 20, we'll create an 
@@ -1817,9 +1817,9 @@ print(maxb(x= hosprog$los, y= hosprog$survey))
 
 The intercept and slope are within maxb() ranges. This helps leaders set
 realistic goals, for example they shouldn’t expect such high levels of
-change in patient survey scores based on much lower length of stays. In
-the best case scenario, based on the maxb() results, we might see less
-than 1/2 a point difference in survey scores.
+change in patient survey scores based on achieving much lower length of
+stays. In the best case scenario, based on the maxb() results, we might
+see less than 1/2 a point difference in survey scores.
 
 ``` r
 plot(maxb(x= hosprog$los, y= hosprog$survey), add.trend=TRUE, 
