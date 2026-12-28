@@ -1769,17 +1769,17 @@ cor(x= hosprog$los, y= hosprog$survey)
 #> [1] -0.8318028
 
 # simple linear regression
-lm(hosprog$survey ~ hosprog$los)
+lm(survey ~ los, hosprog)
 #> 
 #> Call:
-#> lm(formula = hosprog$survey ~ hosprog$los)
+#> lm(formula = survey ~ los, data = hosprog)
 #> 
 #> Coefficients:
-#> (Intercept)  hosprog$los  
+#> (Intercept)          los  
 #>      5.4861      -0.3441
 
 # maximum/minimum intercept and beta slope 
-print(maxb(x= hosprog$los, y= hosprog$survey)) 
+print(maxb(survey ~ los, hosprog)) 
 #> $minIntercept
 #> [1] 2.130796
 #> 
@@ -1822,10 +1822,15 @@ stays. In the best case scenario, based on the maxb() results, we might
 see less than 1/2 a point difference in survey scores.
 
 ``` r
-plot(maxb(x= hosprog$los, y= hosprog$survey), add.trend=TRUE, 
+plot(maxb(survey ~ los, hosprog), add.trend=TRUE, 
      add.legend="topleft", cex.legend=1.2)
 ```
 
 <img src="man/figures/README-plotmaxb2-1.png" width="100%" />
+
+Another helpful use of this graph is to show when predictors are not
+important. For example, if there was a flat, horizontal regression line,
+we would know that it wasn’t important because we could contrast with
+the maximum and minimum trend lines.
 
 <br>

@@ -40,9 +40,9 @@
 #' @examples
 #' # Hospital length of stay predicting patient satisfaction survey
 #' # The plot helps leaders set realistic goals, 1 point is too high of a goal (see B1)
-#' plot(maxb(x= hosprog$los, y= hosprog$survey))
+#' plot(maxb(survey ~ los, hosprog))
 #' # with additional options
-#' plot(maxb(x= hosprog$los, y= hosprog$survey),
+#' plot(maxb(survey ~ los, hosprog),
 #' add.trend=TRUE, add.legend="topleft", cex.legend=3)
 #'
 

@@ -7,8 +7,8 @@
 #' of 0 indicates 'minimal' or no effect while the minimum effect represents the value when there is a perfect negative correlation. This may also help
 #' with Bayesian estimation when calculating the ranges of distributions for intercept and slope parameters.
 #'
-#' @param x multiple element numeric vector of equal length to y that represents the predictor variable (or independent variable or explanatory variable).
-#' @param y multiple element numeric vector of equal length to x that represents the outcome variable (or dependent variable or response variable).
+#' @param formula a formula object (e.g., y ~ x).
+#' @param data a data.frame in which to interpret the variables named in the formula.
 #'
 #' @return a list object with the minimum intercept and slope coefficients and the maximum intercept and slope coefficients.
 #' Includes the Pearson correlation (use= 'complete.obs'), simple linear regression model, and ranges of x and y for graphing purposes. The intercept's
@@ -28,14 +28,22 @@
 #' # A strong correlation of -0.83, maxb() and lm() should be close
 #' cor(x= hosprog$los, y= hosprog$survey)
 #' # intercept and slope are within maxb() ranges
-#' lm(hosprog$survey ~ hosprog$los)
+#' lm(survey ~ los, hosprog)
 #' # Results help leaders set realistic goals, 1 point is much too high of a goal
-#' print(maxb(x= hosprog$los, y= hosprog$survey)[c("minBeta", "maxBeta")])
+#' print(maxb(survey ~ los, hosprog)[c("minBeta", "maxBeta")])
 #'
 #' @importFrom stats sd cor
 #'
 
-maxb <- function(x, y) {
+maxb <- function(formula, data) {
+  #Get formula variables
+  xyvar <- all.vars(formula)
+  yvar <- xyvar[1]
+  xvar <- xyvar[-1]
+  #Get data
+  x <- data[, xvar]
+  y <- data[, yvar]
+
   if (!is.numeric(x) || !is.numeric(y)) {
     stop("Error: Both 'x' and 'y' must be numeric class data.")
   }

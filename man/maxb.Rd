@@ -4,12 +4,12 @@
 \alias{maxb}
 \title{Maximum and minimum beta coefficients we would expect from a simple linear regression when both variables are perfectly correlated.}
 \usage{
-maxb(x, y)
+maxb(formula, data)
 }
 \arguments{
-\item{x}{multiple element numeric vector of equal length to y that represents the predictor variable (or independent variable or explanatory variable).}
+\item{formula}{a formula object (e.g., y ~ x).}
 
-\item{y}{multiple element numeric vector of equal length to x that represents the outcome variable (or dependent variable or response variable).}
+\item{data}{a data.frame in which to interpret the variables named in the formula.}
 }
 \value{
 a list object with the minimum intercept and slope coefficients and the maximum intercept and slope coefficients.
@@ -31,9 +31,9 @@ with Bayesian estimation when calculating the ranges of distributions for interc
 # A strong correlation of -0.83, maxb() and lm() should be close
 cor(x= hosprog$los, y= hosprog$survey)
 # intercept and slope are within maxb() ranges
-lm(hosprog$survey ~ hosprog$los)
+lm(survey ~ los, hosprog)
 # Results help leaders set realistic goals, 1 point is much too high of a goal
-print(maxb(x= hosprog$los, y= hosprog$survey)[c("minBeta", "maxBeta")])
+print(maxb(survey ~ los, hosprog)[c("minBeta", "maxBeta")])
 
 }
 \references{
