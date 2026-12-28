@@ -12,8 +12,8 @@
 #'
 #' @param x maxb object.
 #' @param y not currently used, default is NULL.
-#' @param xlab character vector name for x. Default is 'X'.
-#' @param ylab character vector name for y. Default is 'Y'.
+#' @param xlab character vector name for x. Default is 'x'.
+#' @param ylab character vector name for y. Default is 'y'.
 #' @param main overall title for the plot, default is NULL.
 #' @param add.trend logical TRUE or FALSE that indicates to add a simple linear regression
 #' trend line of y ~ x to compare with the maximum and minimum trend lines. Default is FALSE.

@@ -22,9 +22,9 @@
 
 \item{y}{not currently used, default is NULL.}
 
-\item{xlab}{character vector name for x. Default is 'X'.}
+\item{xlab}{character vector name for x. Default is 'x'.}
 
-\item{ylab}{character vector name for y. Default is 'Y'.}
+\item{ylab}{character vector name for y. Default is 'y'.}
 
 \item{main}{overall title for the plot, default is NULL.}
 
