@@ -7,8 +7,8 @@
 \method{plot}{maxb}(
   x,
   y = NULL,
-  xlab = "X",
-  ylab = "Y",
+  xlab = "x",
+  ylab = "y",
   main = NULL,
   add.trend = FALSE,
   add.legend = "top",

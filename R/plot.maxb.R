@@ -46,7 +46,7 @@
 #' add.trend=TRUE, add.legend="topleft", cex.legend=3)
 #'
 
-plot.maxb <- function(x, y=NULL, xlab = "X", ylab = "Y", main= NULL, add.trend=FALSE,
+plot.maxb <- function(x, y=NULL, xlab = "x", ylab = "y", main= NULL, add.trend=FALSE,
                       add.legend= "top", cex.legend= 1.5, digits= 3, ...) {
 
   if (any(class(x) == "maxb") == FALSE) {stop("Error: Expecting maxb class object." )}
