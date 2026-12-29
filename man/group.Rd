@@ -30,8 +30,8 @@ group(
 \item{data}{name of data frame object.}
 
 \item{dist}{indicate the distribution used for confidence intervals. Options
-for the t, binomial, and exact Poisson distributions. Options are 't', 'b', and 'p'.
-Default is the 't'.}
+for the t, binomial, and exact Poisson distributions. Options are 't', 'b', and 'p'
+but only 't' and 'b' for the empirical Bayes shrunk estimates. Default is the 't'.}
 
 \item{conf.int}{select the confidence interval level. Default is 0.95.}
 
@@ -65,8 +65,9 @@ over time. Only the t distribution is used for the overall trend line and confid
 \item{dataf}{not currently used, please use 'data' instead.}
 }
 \value{
-list of confidence intervals for outcomes by groups, over time,
-and clustering measures. Some values returned in alphabetical and numerical order based on the group.
+list of confidence intervals for outcomes by groups, over time, empirical Bayes shrinkage factor
+(e.g., Outcome ~ Group), and clustering measures. Some values returned in alphabetical and numerical order
+based on the group.
 }
 \description{
 Group level confidence intervals and between-group variation

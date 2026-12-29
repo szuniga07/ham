@@ -6,8 +6,8 @@
 #' @param z time period variable name.
 #' @param data name of data frame object.
 #' @param dist indicate the distribution used for confidence intervals. Options
-#' for the t, binomial, and exact Poisson distributions. Options are 't', 'b', and 'p'.
-#' Default is the 't'.
+#' for the t, binomial, and exact Poisson distributions. Options are 't', 'b', and 'p'
+#' but only 't' and 'b' for the empirical Bayes shrunk estimates. Default is the 't'.
 #' @param conf.int select the confidence interval level. Default is 0.95.
 #' @param increment specify the increment in time periods. Selecting 3 if data uses
 #' the month as the unit of time will give confidence intervals, each based on 3 months.
@@ -32,9 +32,10 @@
 #' over time. Only the t distribution is used for the overall trend line and confidence band (works in conjunction with 'ocol' and 'oband').
 #' @param dataf not currently used, please use 'data' instead.
 #'
-#' @return list of confidence intervals for outcomes by groups, over time,
-#' and clustering measures. Some values returned in alphabetical and numerical order based on the group.
-#' @importFrom stats aov complete.cases na.omit poisson.test qnorm quantile sd binom.test
+#' @return list of confidence intervals for outcomes by groups, over time, empirical Bayes shrinkage factor
+#' (e.g., Outcome ~ Group), and clustering measures. Some values returned in alphabetical and numerical order
+#' based on the group.
+#' @importFrom stats aov complete.cases na.omit poisson.test qnorm quantile sd binom.test optimize optim dbinom qlogis
 #' @export
 #'
 #' @seealso [plot.group()] for a plot of the 'group' class object.
@@ -529,9 +530,196 @@ group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
   } else {
     time_confint <- NULL
   }
-  # return list
+
+  #####################
+  ## Empirical Bayes ##
+  #####################
+  eb_est_lev2 <- function(x, y, data,
+                          dist = c("auto", "b", "t"),
+                          conf.int = 0.95,
+                          REML = TRUE) {
+    dist <- match.arg(dist)
+
+    # 1. Clean missing values
+    clean_data <- data[!is.na(data[[x]]) & !is.na(data[[y]]), ]
+    y <- clean_data[[y]]
+    grp <- as.character(clean_data[[x]])
+
+    # 2. Auto-detect outcome dist
+    if (dist == "auto") {
+      unique_vals <- unique(y)
+      if (is.logical(y) || (is.numeric(y) && all(unique_vals %in% c(0, 1)))) {
+        dist <- "b"
+      } else if (is.numeric(y)) {
+        dist <- "t"
+      } else {
+        stop("Outcome column must be numeric or logical (0/1 or TRUE/FALSE for binary).")
+      }
+    }
+
+    if (dist == "b") {
+      y <- as.numeric(y)
+      if (!all(y %in% c(0, 1))) {
+        stop("Binary outcome values must be 0/1 or TRUE/FALSE.")
+      }
+    }
+
+    # 3. Aggregate flat file (1 row per case) to facility level
+    n_vec <- as.numeric(tapply(y, grp, length))
+    obs_vec <- as.numeric(tapply(y, grp, mean))
+    grp_names <- names(tapply(y, grp, length))
+    k <- length(grp_names)
+    z <- qnorm(1 - (1 - conf.int) / 2)
+
+    if (dist == "t") {
+      # Pooled within-facility variance (sigma^2)
+      within_sd <- as.numeric(tapply(y, grp, sd))
+      within_sd[is.na(within_sd)] <- 0
+      sigma_sq <- sum((n_vec - 1) * (within_sd^2)) / sum(n_vec - 1)
+      within_var <- sigma_sq / n_vec
+
+      # Optimize tau^2 via REML or ML log-likelihood
+      neg_loglik <- function(log_tau_sq) {
+        tau_sq <- exp(log_tau_sq)
+        v_i <- tau_sq + within_var
+        w_i <- 1 / v_i
+        mu_hat <- sum(w_i * obs_vec) / sum(w_i)
+
+        ll <- -0.5 * sum(log(v_i) + ((obs_vec - mu_hat)^2) / v_i)
+        if (REML) {
+          ll <- ll - 0.5 * log(sum(w_i))
+        }
+        return(-ll)
+      }
+
+      opt <- optimize(neg_loglik, interval = c(-20, 20))
+      tau_sq <- if (opt$minimum <= -19.9) 0 else exp(opt$minimum)
+
+      # Inverse-variance weighted grand mean (matches lmer fixed intercept)
+      w_i <- 1 / (tau_sq + within_var)
+      peer_mean <- sum(w_i * obs_vec) / sum(w_i)
+
+      # Reliability, shrunken BLUPs, and posterior SE (including intercept uncertainty)
+      R_vec <- tau_sq / (tau_sq + within_var)
+      eb_est <- (R_vec * obs_vec) + ((1 - R_vec) * peer_mean)
+      post_var <- (R_vec * within_var) + ((1 - R_vec)^2 / sum(w_i))
+      post_se <- sqrt(post_var)
+
+      out <- data.frame(
+        group = grp_names,
+        n = n_vec,
+        obs_mean = obs_vec,
+        R = R_vec,
+        eb_mean = eb_est,
+        eb_lower = eb_est - (z * post_se),
+        eb_upper = eb_est + (z * post_se),
+        stringsAsFactors = FALSE
+      )
+
+    } else {
+      # Binary outcome: Stabilized Laplace-approximated Binomial-Normal on logit scale
+      y_sum <- as.numeric(tapply(y, grp, sum))
+
+      # Helper: solve conditional modes (eta_i) with step damping and bounds
+      solve_modes <- function(mu, tau_sq) {
+        if (tau_sq <= 1e-12) return(rep(mu, k))
+        eta <- rep(pmin(pmax(mu, -12), 12), k)
+        for (iter in 1:30) {
+          p <- plogis(eta)
+          w <- pmax(n_vec * p * (1 - p), 1e-12)
+          grad <- (y_sum - n_vec * p) - (eta - mu) / tau_sq
+          hess <- w + 1 / tau_sq
+          step <- pmin(pmax(grad / hess, -2), 2) # Damp large Newton steps
+          eta <- pmin(pmax(eta + step, -15), 15) # Prevent plogis() saturation
+          if (max(abs(step)) < 1e-8) break
+        }
+        return(eta)
+      }
+
+      # Jointly optimize global log-odds (mu) and log(tau^2) via Laplace marginal likelihood
+      neg_laplace_ll <- function(par) {
+        mu <- par[1]
+        tau_sq <- exp(par[2])
+        eta <- solve_modes(mu, tau_sq)
+        p <- pmin(pmax(plogis(eta), 1e-12), 1 - 1e-12)
+        w <- n_vec * p * (1 - p)
+
+        log_lik_data <- sum(dbinom(y_sum, size = n_vec, prob = p, log = TRUE))
+        log_prior <- -0.5 * sum(log(tau_sq) + ((eta - mu)^2) / tau_sq)
+        log_det_hess <- -0.5 * sum(log(w + 1 / tau_sq))
+
+        val <- -(log_lik_data + log_prior + log_det_hess)
+        if (!is.finite(val)) return(1e10)
+        return(val)
+      }
+
+      init_mu <- qlogis(min(max(sum(y_sum) / sum(n_vec), 1e-4), 1 - 1e-4))
+      opt <- optim(c(init_mu, 0), neg_laplace_ll, method = "L-BFGS-B",
+                   lower = c(-12, -15), upper = c(12, 10))
+
+      mu_hat <- opt$par[1]
+      tau_sq <- if (opt$par[2] <= -14.9) 0 else exp(opt$par[2])
+      eta_hat <- solve_modes(mu_hat, tau_sq)
+
+      # Facility-specific sampling variance on logit scale: 1 / (n * p_i * (1 - p_i))
+      eb_est <- plogis(eta_hat)
+      within_var_logit <- 1 / (n_vec * eb_est * (1 - eb_est))
+      R_vec <- tau_sq / (tau_sq + within_var_logit)
+
+      # Posterior SE on logit scale and back-transformed asymmetric intervals
+      post_var_logit <- 1 / ((1 / within_var_logit) + ifelse(tau_sq > 0, 1 / tau_sq, 1e12))
+      post_se_logit <- sqrt(post_var_logit)
+
+      out <- data.frame(
+        group = grp_names,
+        n = n_vec,
+        obs_mean = obs_vec,
+        R = R_vec,
+        eb_mean = eb_est,
+        eb_lower = plogis(eta_hat - (z * post_se_logit)),
+        eb_upper = plogis(eta_hat + (z * post_se_logit)),
+        stringsAsFactors = FALSE
+      )
+    }
+
+    names(out)[1] <- x
+    return(out)
+  }
+
+  ## Run empirical Bayes function ##
+  # First list eb_alpha and eb_numeric
+  eb_alpha <- NULL
+  eb_numeric <- NULL
+
+  if (all(!c(asis, quarts)) && dist %in% c("b", "t")) {
+    eb_data <- eb_est_lev2(x = x, y = y, data = data, dist = dist,
+                           conf.int = conf.int, REML = TRUE)
+
+    # Alpha numeric order
+    eb_alpha <- data.frame(
+      Group    = eb_data[, 1],
+      Observed = eb_data$obs_mean,
+      PointEst = eb_data$eb_mean,
+      Lower    = eb_data$eb_lower,
+      Upper    = eb_data$eb_upper
+    )
+    rownames(eb_alpha) <- eb_data[, 1]
+    eb_o <- order(eb_data[, 1], decreasing = TRUE)
+    eb_alpha <- eb_alpha[eb_o, ]
+
+    eb_o <- order(eb_alpha[, "PointEst"], decreasing = TRUE)
+    eb_numeric <- eb_alpha[eb_o, ]
+  } else {
+    eb_data <- NULL
+    eb_alpha <- NULL
+    eb_numeric <- NULL
+  }
+
+  #################
+  ## return list ##
+  #################
   xyz <- list(Group.CI=main_confint, Time.CI=list(Group=time_confint, All=time_confint_all),
-       Roll.CI=roll_confint, Clustering=cluster_res, Quartiles=Quartiles,
+       Roll.CI=roll_confint, EB.CI= list(EB.Alpha=eb_alpha, EB.Numeric=eb_numeric), Clustering=cluster_res, Quartiles=Quartiles,
        Variables=c(x=x, y=y, z=z), CI=conf.int)
   class(xyz) <- c("group","ham", "list")
 
