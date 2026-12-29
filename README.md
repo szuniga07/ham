@@ -1618,6 +1618,14 @@ New functions
   linear regression). This helps decision-makers understand the true
   possibilities with maxb().
 
+- Empirical Bayes shrunken estimates. A helpful option when examining
+  group differences is to use the Empirical Bayes (EB) shrinkage factor
+  to adjust for between-group variance and differing sample sizes. In
+  other words, estimates are pulled closer to the overall means. This
+  can be helpful when considering outcome rates of a hospital system
+  with hospitals of varying patient volumes. Some rates with low volumes
+  may look ‘too high’ or ‘too low’.
+
 - Added “Number Needed to Treat” to Bayes targets.
 
 Improved features
@@ -1834,3 +1842,14 @@ we would know that it wasn’t important because we could contrast with
 the maximum and minimum trend lines.
 
 <br>
+
+Below is an example of ‘shrinkage’. We see the length of stay estimates
+are shrunken for those in the hospital intervention program and those in
+traditional care.
+
+``` r
+plot(x=gr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red", overall=TRUE,
+     ocol="gray", cex=2, cex.axis=1, cex.lab=1.1, cex.text=2, cex.main=1.25)
+```
+
+<img src="man/figures/README-plotEB1b-1.png" width="100%" />

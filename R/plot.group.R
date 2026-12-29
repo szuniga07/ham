@@ -1,18 +1,18 @@
 #' Confidence interval graphs for group class objects
 #'
 #' @param x group object.
-#' @param y type of confidence interval object, specify either 'group', 'time', or 'roll'.
+#' @param y type of confidence interval object, specify either 'group', 'time', 'roll', or 'eb'.
 #' @param order specify confidence interval object order as 'alpha' or 'numeric' for alphabetical or numerical ordering in the y='group' graph.
-#' @param decreasing logical TRUE or FALSE that indicates a decreasing or increasing order in displayed results in the y='group' graph. When
+#' @param decreasing logical TRUE or FALSE that indicates a decreasing or increasing order in displayed results in the y='group' or 'eb' graphs. When
 #' decreasing=TRUE, the results go from high to low in alphabetical or numerical order. When decreasing=FALSE, results go from low to high.
 #' Default is decreasing=FALSE.
-#' @param gcol pick confidence interval line colors for groups in the 'group' graph. Default is 'blue'.
+#' @param gcol pick confidence interval line colors for groups in the 'group' or 'eb' graph. Default is 'blue'.
 #' @param gband logical TRUE or FALSE that indicates whether group lines have confidence bands for trend over time results. Default is FALSE.
-#' @param pcol select point color for 'group' only confidence intervals. Default is 'red'.
+#' @param pcol select point color for 'group' or 'eb' only confidence intervals. Default is 'red'.
 #' @param overall logical TRUE or FALSE that indicates whether to include the overall sample confidence intervals (i.e., not each group). Default is FALSE.
 #' @param ocol indicate the optional overall line color. Default is 'gray' when overall=TRUE.
 #' @param oband logical TRUE or FALSE that indicates whether to add an overall confidence band. Default is FALSE.
-#' @param tgt specify 1 or more values on the x-axis of where to add a target line when y='group'. Or 1 or more values on the y-axis of where to add a
+#' @param tgt specify 1 or more values on the x-axis of where to add a target line when y='group' or 'eb'. Or 1 or more values on the y-axis of where to add a
 #' target line when y='time' or 'roll'. Default is NULL.
 #' @param tcol select a color for the target line. Default is 'gray'.
 #' @param tpline add one or more time point vertical line(s) using x-axis values when y='time' or y='roll'. Default is NULL.
@@ -62,11 +62,19 @@
 #' overall=TRUE, oband=TRUE, ocol="gray", tcol="green", tgt=4.5,
 #' cex=1, cex.axis=1, cex.lab=1, cex.text=2,
 #' cex.main=1.25, name=TRUE, adj.alpha=.2)
+#'
+#' # Empirical Bayes shrinkage graph, estimates pulled towards the overall mean
+#' # solid triangles are shrunken values, hollow triangles are observed means
+#' plot(x=gr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red",
+#' overall=TRUE, ocol="gray", tcol="green", tgt=4.5, cex=2, cex.axis=1,
+#' cex.lab=1, cex.text=2, cex.main=1.25, name=TRUE, adj.alpha=.2)
+#'
 #' #Trend plots over time in the 3 month increments (i.e., quarters)
 #' plot(x=gr1, y="time", lwd=4, gcol=c("red", "blue"), gband=TRUE, overall=TRUE,
 #'   oband=TRUE, ocol="gray", tcol="green", tgt=4, tpline=3,
 #'   tpcol="yellow", name=TRUE, cex.axis=1, cex.lab=1, cex.text=2,
 #'   cex.main=1.25, adj.alpha=.3)
+#'
 #' #Plot for rolling 6-month averages
 #' plot(x=gr1, y="roll", lwd=4, gcol=c("red", "blue"), gband=TRUE, overall=TRUE,
 #'   oband=TRUE, ocol="gray", tcol="green", tgt=4, tpline=c(4,6),
@@ -86,7 +94,7 @@ plot.group <- function(x, y="group", order="alpha", decreasing=NULL, gcol="blue"
     stop("Error: Expecting both an x and y argument.")
   }
   if (any(class(x) == "group") == FALSE) {stop("Error: Expecting group class object." )}
-  if (!y %in% c("group", "time", "roll")) {stop("Error: Expecting y='group', y='time', or y='roll'." )}
+  if (!y %in% c("group", "time", "roll", "eb")) {stop("Error: Expecting y='group', y='time', y='roll', or y='eb'." )}
   if(!is.null(decreasing)) {
     if (is.logical(decreasing) == FALSE) {stop("Error: Expecting 'decreasing' is a logical (TRUE or FALSE) class object." )}
   }
@@ -138,8 +146,8 @@ plot.group <- function(x, y="group", order="alpha", decreasing=NULL, gcol="blue"
       if (!is.null(xlab)) {
         xlab <- xlab
       } else {
-        xlab <- paste0("Value (vertical line = overall mean of ", round(mainYmn, roundVal), ", ", ciconf_lev * 100, "% ", "CI",
-                       " [", round(cidf[["adf_all"]][,"Lower"], roundVal), ", ", round(cidf[["adf_all"]][,"Upper"], roundVal),"]",")")
+        xlab <- paste0("Overall mean of ", round(mainYmn, roundVal), ", ", ciconf_lev * 100, "% ", "CI",
+                       " [", round(cidf[["adf_all"]][,"Lower"], roundVal), ", ", round(cidf[["adf_all"]][,"Upper"], roundVal),"]")
       }
       if (!is.null(ylab)) {
         ylab <- ylab
@@ -370,6 +378,81 @@ plot.group <- function(x, y="group", order="alpha", decreasing=NULL, gcol="blue"
     }
   }
 
+  ##########################################
+  # Plot function for empirical Bayes #
+  ##########################################
+  plot_eb_fnc <- function(x, alpha_num, decreasing=decreasing, main, xlab, ylab, lwd, Lcol, Pcol, tgt, Cbar,
+                          roundVal, adj.alpha, xlim, ylim, abbrv, ocol, tcol,
+                          cex, cex.axis, cex.lab, cex.main) {
+    # Get analysis info #
+    xcivar <- x[["Variables"]][["x"]]
+    ycivar <- x[["Variables"]][["y"]]
+    ciconf_lev <- x[["CI"]]
+    # Get data frames #
+    #Overall
+    ydf <- x[["Group.CI"]][["adf_all"]]
+    #Main group data
+    cidf <- x[["EB.CI"]]
+    #Get data in alphabetical or numerical order
+    if (alpha_num=="alpha") {
+      if(decreasing == FALSE) {
+        adf <- cidf$EB.Alpha
+      } else {
+        adf <- cidf$EB.Alpha[rev(1:nrow(cidf$EB.Alpha)), ]
+      }
+    }
+    if (alpha_num=="numeric") {
+      if(decreasing == FALSE) {
+        adf <- cidf$EB.Numeric
+      } else {
+        adf <- cidf$EB.Numeric[rev(1:nrow(cidf$EB.Numeric)), ]
+      }
+    }
+    mainYmn <- ydf$PointEst
+    #Main title
+    if(!is.null(main) ) {
+      main_ttl <- main
+    } else {
+      main_ttl <- paste0("Empirical Bayes: ", ciconf_lev * 100, "% ", "CIs of ", ycivar, " by ", xcivar)
+    }
+    # Create x and y labels
+    if (!is.null(xlab)) {
+      xlab <- xlab
+    } else {
+      xlab <- paste0("Overall mean of ", round(mainYmn, roundVal), " (Solid triangle=Shrunken mean)")
+    }
+    if (!is.null(ylab)) {
+      ylab <- ylab
+    } else {
+      ylab <- ""
+    }
+    rng <- seq(min(adf[, c("Lower", "Upper")]), max(adf[, c("Lower", "Upper")]),length.out=nrow(adf))
+    plot(rng, 1:nrow(adf), type="n", ylab=ylab,
+         xlab= xlab, axes=F,  cex.lab=cex.lab, xlim=xlim, ylim=ylim)
+    title(main_ttl, cex.main = cex.main)
+    for (i in 1:nrow(adf)) {
+      lines(c(adf[,'Lower'][i], adf[,'Upper'][i]), c(i,i), lwd=lwd, col=Lcol)
+      #shrunken
+      points(adf[,'PointEst'][i],i, pch=24, col=Pcol, bg=Pcol, cex=cex)
+      #observed
+      points(adf[,'Observed'][i],i, pch=2, col=Pcol, bg=Pcol, cex=cex)
+    }
+    #Mean line
+    if(overall == TRUE) {
+      abline(v=mainYmn, lwd=lwd, col= ocol, lty=3)
+    }
+    #Target line
+    if(!is.null(tgt)) {
+      for (i in 1:length(tgt)) {
+        abline(v=tgt[i], lwd=lwd, col= tcol, lty=1)
+      }
+    }
+    axis(1)
+    axis(2,at=1:nrow(adf),labels= abbreviate(rownames(adf), minlength=abbrv), las=1, cex.axis=cex.axis )
+    axis(4,at=1:nrow(adf),labels=round(adf[, "PointEst"], roundVal), las=1, cex.axis= cex.axis)
+    box()
+  }
+
   # Run the functions above #
   switch(y,
          "group"   = plot_ci_fnc(x=x, alpha_num=order, decreasing=decreasing,main=main,xlab=xlab,ylab=ylab,lwd=lwd, Lcol=gcol,
@@ -385,5 +468,10 @@ plot.group <- function(x, y="group", order="alpha", decreasing=NULL, gcol="blue"
                                  cibands=gband, ocibands=oband, Tot.Line=overall, Tot.Color=ocol, Tgt.Color=tcol,
                                  Tgt.Line=tgt, Time.Pt.Line=tpline, Tpt.Color=tpcol, cex=cex, cex.axis=cex.axis,
                                  cex.lab=cex.lab, cex.main=cex.main, cex.text=cex.text, name=name,
-                                 abbrv=abbrv, adj.alpha=adj.alpha) )
+                                 abbrv=abbrv, adj.alpha=adj.alpha),
+         "eb"   = plot_eb_fnc(x=x, alpha_num=order, decreasing=decreasing, main=main,xlab=xlab,ylab=ylab,lwd=lwd, Lcol=gcol,
+                                 Pcol=pcol, tgt=tgt, Cbar=oband,
+                                 roundVal=round.c, adj.alpha=adj.alpha, xlim=xlim, ylim=ylim, abbrv=abbrv, ocol=ocol,
+                                 tcol=tcol, cex=cex, cex.axis=cex.axis, cex.lab=cex.lab, cex.main=cex.main)
+         )
 }

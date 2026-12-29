@@ -43,19 +43,19 @@
 \arguments{
 \item{x}{group object.}
 
-\item{y}{type of confidence interval object, specify either 'group', 'time', or 'roll'.}
+\item{y}{type of confidence interval object, specify either 'group', 'time', 'roll', or 'eb'.}
 
 \item{order}{specify confidence interval object order as 'alpha' or 'numeric' for alphabetical or numerical ordering in the y='group' graph.}
 
-\item{decreasing}{logical TRUE or FALSE that indicates a decreasing or increasing order in displayed results in the y='group' graph. When
+\item{decreasing}{logical TRUE or FALSE that indicates a decreasing or increasing order in displayed results in the y='group' or 'eb' graphs. When
 decreasing=TRUE, the results go from high to low in alphabetical or numerical order. When decreasing=FALSE, results go from low to high.
 Default is decreasing=FALSE.}
 
-\item{gcol}{pick confidence interval line colors for groups in the 'group' graph. Default is 'blue'.}
+\item{gcol}{pick confidence interval line colors for groups in the 'group' or 'eb' graph. Default is 'blue'.}
 
 \item{gband}{logical TRUE or FALSE that indicates whether group lines have confidence bands for trend over time results. Default is FALSE.}
 
-\item{pcol}{select point color for 'group' only confidence intervals. Default is 'red'.}
+\item{pcol}{select point color for 'group' or 'eb' only confidence intervals. Default is 'red'.}
 
 \item{overall}{logical TRUE or FALSE that indicates whether to include the overall sample confidence intervals (i.e., not each group). Default is FALSE.}
 
@@ -63,7 +63,7 @@ Default is decreasing=FALSE.}
 
 \item{oband}{logical TRUE or FALSE that indicates whether to add an overall confidence band. Default is FALSE.}
 
-\item{tgt}{specify 1 or more values on the x-axis of where to add a target line when y='group'. Or 1 or more values on the y-axis of where to add a
+\item{tgt}{specify 1 or more values on the x-axis of where to add a target line when y='group' or 'eb'. Or 1 or more values on the y-axis of where to add a
 target line when y='time' or 'roll'. Default is NULL.}
 
 \item{tcol}{select a color for the target line. Default is 'gray'.}
@@ -135,11 +135,19 @@ plot(x=gr1, y="group", order="numeric", lwd=4, gcol= "blue", pcol="red",
 overall=TRUE, oband=TRUE, ocol="gray", tcol="green", tgt=4.5,
 cex=1, cex.axis=1, cex.lab=1, cex.text=2,
 cex.main=1.25, name=TRUE, adj.alpha=.2)
+
+# Empirical Bayes shrinkage graph, estimates pulled towards the overall mean
+# solid triangles are shrunken values, hollow triangles are observed means
+plot(x=gr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red",
+overall=TRUE, ocol="gray", tcol="green", tgt=4.5, cex=2, cex.axis=1,
+cex.lab=1, cex.text=2, cex.main=1.25, name=TRUE, adj.alpha=.2)
+
 #Trend plots over time in the 3 month increments (i.e., quarters)
 plot(x=gr1, y="time", lwd=4, gcol=c("red", "blue"), gband=TRUE, overall=TRUE,
   oband=TRUE, ocol="gray", tcol="green", tgt=4, tpline=3,
   tpcol="yellow", name=TRUE, cex.axis=1, cex.lab=1, cex.text=2,
   cex.main=1.25, adj.alpha=.3)
+
 #Plot for rolling 6-month averages
 plot(x=gr1, y="roll", lwd=4, gcol=c("red", "blue"), gband=TRUE, overall=TRUE,
   oband=TRUE, ocol="gray", tcol="green", tgt=4, tpline=c(4,6),

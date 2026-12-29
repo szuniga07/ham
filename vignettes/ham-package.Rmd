@@ -119,6 +119,19 @@ The results show up from "low-to-high" LOS values because the code uses order='n
 
 plot(gr1)
 
+A helpful option when examining group differences is to use the Empirical Bayes (EB) shrinkage factor to adjust for between-group variance and differing sample sizes. In other words, estimates are pulled closer to the overall means. This can be helpful when considering outcome rates of a hospital system with hospitals of varying patient volumes. Some rates with low volumes may look 'too high' or 'too low'. EB can adjust for what is normal performance in the system and take into account low volumes that may produce extreme values.
+
+Below is an example of 'shrinkage'. We see the length of stay estimates are shrunken towards the mean. This becomes more and more useful as the number of groups increase. With very high number of cases per group, the level of shrinkage is less.
+
+```{r plotEB1, fig.dim = c(6, 4.5)}
+plot(x=gr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red", overall=TRUE,
+     ocol="gray", cex=2, cex.axis=1, cex.lab=1.1, cex.text=2, cex.main=1.25)
+```
+
+You'll notice there is naturally no overall confidence band because it doesn't apply to the group level confidence intervals which apply to the shrunken point estimates. The solid triangles represent the shrunken point estimates and the hollow triangles indicate the observed means. This is a shrinkage plot because the comparison of the triangles allows us to see the level of shrinkage based on the Empirical Bayes results.
+
+<br>
+
 ## Between-group variance and within-group clustering
 
 We can assess the variation between-groups with statistics such as the Intra-class Correlation Coefficient. This reflects the proportion of total variance that is between-group variance and also the within-group clustering. We can have this and similar values such as the Median Odds Ratio (binary outcomes only) and the Design Effect. These will give us an idea of whether we should consider the variation between groups more in our study. For example, Design Effects >= 2 are considered important. Please see the documentation for more information. This may be more helpful with many groups (e.g., 10-20 hospitals in a healthcare system).
