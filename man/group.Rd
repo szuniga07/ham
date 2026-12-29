@@ -65,9 +65,10 @@ over time. Only the t distribution is used for the overall trend line and confid
 \item{dataf}{not currently used, please use 'data' instead.}
 }
 \value{
-list of confidence intervals for outcomes by groups, over time, empirical Bayes shrinkage factor
-(e.g., Outcome ~ Group), and clustering measures. Some values returned in alphabetical and numerical order
-based on the group.
+list of confidence intervals for outcomes by groups, over time, empirical Bayes (EB) estimates, and clustering
+measures. Some values returned in alphabetical and numerical order based on the group. EB estimates are group observed
+values, adjusted according to the shrinkage factor, and returned only at the group level (e.g., Outcome ~ Group).
+Therefore, arguments z, increment, rolling, quarts, and asis are not applicable to EB specification.
 }
 \description{
 Group level confidence intervals and between-group variation
