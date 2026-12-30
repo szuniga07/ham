@@ -135,6 +135,14 @@ plot(x=gr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red", overall=TR
 
 You'll notice there is naturally no overall confidence band because it doesn't apply to the group level confidence intervals which apply to the shrunken point estimates. The solid triangles represent the shrunken point estimates and the hollow triangles indicate the observed means. This is a shrinkage plot because the comparison of the triangles allows us to see the level of shrinkage based on the Empirical Bayes results.
 
+And now for an example for binary outcomes.
+
+```{r plotEB2, fig.dim = c(6, 4.5)}
+bingr1 <- group(x="rdm30", y="los", data=hosprog)
+plot(x=bingr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red", overall=TRUE,
+     ocol="gray", cex=2, cex.axis=1, cex.lab=1.1, cex.text=2, cex.main=1.25)
+```
+
 <br>
 
 ## Between-group variance and within-group clustering

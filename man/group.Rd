@@ -76,16 +76,22 @@ Group level confidence intervals and between-group variation
 \examples{
 #default t distribution results
 group(x="program", y="los", data=hosprog)
+
 #Rounding LOS to integers
 hp2 <- hosprog; hp2$los2 <- round(hp2$los, 0)
+
 #Exact Poisson confidence intervals
 group(x="program", y="los2", data=hp2, dist="p")
+
 #Rolling 6-months of data
 group(x="program", y="los", z="month", data=hosprog, dist="t", rolling=6)
+
 #Data returned separately for rolling 6-months of data and 3-month increments (e.g., quarters)
 group(x="program", y="los", z="month", data=hosprog, dist="t", increment=3, rolling=6)
+
 #Quartile groups for continuous risk score and returned clustering info
 group(x="risk", y="los", data=hosprog, quarts=TRUE, cluster=TRUE)
+
 #Binomial distribution with less conservative 90\% confidence intervals
 group(x="risk", y="rdm30", data=hosprog, quarts=TRUE, dist="b", conf.int=0.90)
 }

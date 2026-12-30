@@ -56,478 +56,442 @@
 #' @examples
 #' #default t distribution results
 #' group(x="program", y="los", data=hosprog)
+#'
 #' #Rounding LOS to integers
 #' hp2 <- hosprog; hp2$los2 <- round(hp2$los, 0)
+#'
 #' #Exact Poisson confidence intervals
 #' group(x="program", y="los2", data=hp2, dist="p")
+#'
 #' #Rolling 6-months of data
 #' group(x="program", y="los", z="month", data=hosprog, dist="t", rolling=6)
+#'
 #' #Data returned separately for rolling 6-months of data and 3-month increments (e.g., quarters)
 #' group(x="program", y="los", z="month", data=hosprog, dist="t", increment=3, rolling=6)
+#'
 #' #Quartile groups for continuous risk score and returned clustering info
 #' group(x="risk", y="los", data=hosprog, quarts=TRUE, cluster=TRUE)
+#'
 #' #Binomial distribution with less conservative 90% confidence intervals
 #' group(x="risk", y="rdm30", data=hosprog, quarts=TRUE, dist="b", conf.int=0.90)
 
-group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
-                  rolling=NULL, quarts=FALSE, cluster=FALSE, subset=NULL, asis=FALSE, dataf=NULL ) {
-
-  if(conf.int <= 0 || conf.int >= 1 ) {
+group <- function(x, y, z = NULL, data, dist = "t", conf.int = 0.95, increment = 1, rolling = NULL, quarts = FALSE, cluster = FALSE, subset = NULL, asis = FALSE, dataf = NULL) {
+  if (conf.int <= 0 || conf.int >= 1) {
     stop("Error: Expecting confidence interval level within 0 to 1.")
   }
-  if(any(c(increment, rolling) < 1)) {
+  if (any(c(increment, rolling) < 1)) {
     stop("Error: Expecting increment or rolling whole numbers >= 1.")
   }
-  if( !dist %in% c("b","t","p")) {
+  if (!dist %in% c("b", "t", "p")) {
     stop("Error: Expecting only 'b', 't', or 'p' for binomial, t, or Poisson distributions.")
   }
-  if( dist %in% c("b","p")) {
-    if( asis == TRUE) {
-    stop("Error: Expecting only the argument dist= 't' when asis= TRUE.")
+  if (dist %in% c("b", "p")) {
+    if (asis == TRUE) {
+      stop("Error: Expecting only the argument dist= 't' when asis= TRUE.")
     }
   }
-  if(all(c(cluster, asis)  == TRUE)) {
+  if (all(c(cluster, asis) == TRUE)) {
     stop("Error: No clustering results produced when asis= TRUE and cluster= TRUE.")
   }
-  if(!is.null(dataf)) {
+  if (!is.null(dataf)) {
     warning("Warning: Please use data argument instead of dataf argument.")
   }
-  #Replace data with dataf
-  if(is.null(data)) {
-    if(!is.null(dataf)) {
+
+  # Replace data with dataf
+  if (is.null(data)) {
+    if (!is.null(dataf)) {
       data <- dataf
     }
   }
-  #Identify all rows to use for subsets
+
+  # Identify all rows to use for subsets
   all_rows <- nrow(data)
-  if(!is.null(subset)) {
+  if (!is.null(subset)) {
     subset <- subset
   } else {
     subset <- 1:all_rows
   }
-  #Create subset data if needed
-  if(!is.null(subset)) {
-    data <-   eval(substitute(data[subset , ], list(subset =subset))  )
+
+  # Create subset data if needed
+  if (!is.null(subset)) {
+    data <- eval(substitute(data[subset, ], list(subset = subset)))
   }
-  #Make "Increment" object equal to increment
+
+  # Make "Increment" object equal to increment
   Increment <- increment
 
-  #Create quartiles of a continuous variable and replace in output
+  # Create quartiles of a continuous variable and replace in output
   fncQuarts <- function(data, x) {
-    x_labels <- c()
-    for(i in 1:4) {
-      x_labels[i] <- paste0("Q", i)
-    }
-    quints_ls <- quantile(data[, x], na.rm=TRUE)
-    X <- cut(data[, x], breaks= quints_ls, labels=x_labels,
-             right=TRUE, include.lowest=TRUE)
-    return(list(X=X, Quartiles=quints_ls))
+    x_labels <- paste0("Q", 1:4)
+    quints_ls <- quantile(data[, x], na.rm = TRUE)
+    X <- cut(data[, x], breaks = quints_ls, labels = x_labels, right = TRUE, include.lowest = TRUE)
+    return(list(X = X, Quartiles = quints_ls))
   }
-  if(quarts==TRUE) {
-    X.quartile <- fncQuarts(data=data, x=x)[[1]]
-  }  else {
+
+  if (quarts == TRUE) {
+    q_res <- fncQuarts(data = data, x = x)
+    X.quartile <- q_res[[1]]
+    Quartiles <- q_res[[2]]
+    data <- data.frame(data[, -which(colnames(data) == x), drop = FALSE], X.quartile)
+    colnames(data)[which(colnames(data) == "X.quartile")] <- x
+  } else {
     X.quartile <- NULL
-  }
-  if(quarts==TRUE) {
-    Quartiles <- fncQuarts(data=data, x=x)[[2]]
-  }  else {
     Quartiles <- NULL
   }
 
-  #Add quartile variable
-  if(quarts==TRUE) {
-    data <- data.frame(data[, -which(colnames(data) == x)], X.quartile)
-    colnames(data)[which(colnames(data) =="X.quartile")] <- x
-  }
-
-  #Continuous outcomes
+  # Continuous outcomes
   tconf <- function(x, y, data, conf_lev) {
-    #Aggregates outcome by factor
-    all_m <- mean(data[, y], na.rm=T)
-    all_sd <- sd(data[, y], na.rm=T)
+    all_m <- mean(data[, y], na.rm = TRUE)
+    all_sd <- sd(data[, y], na.rm = TRUE)
     all_n <- length(na.omit(data[, y]))
-    #By each X level
-    agr_m <- aggregate(data[, y], list(data[, x]), FUN="mean", na.rm=T)
-    agr_sd <- aggregate(data[, y], list(data[, x]), FUN="sd", na.rm=T)
-    agr_n <- aggregate(data[ complete.cases(data[, y]) , y], list(data[ complete.cases(data[, y]) , x]), FUN="length")
-    agr_df <- data.frame(x_lev=agr_m[, 1], agr_m=agr_m[, 2], agr_sd=agr_sd[, 2], agr_n=agr_n[, 2])
-    #Calculates confidence intervals--Overall
-    all_MOE <- qt((conf_lev/2)+.5, df=all_n - 1) * all_sd/sqrt(all_n)
+
+    agr_m <- aggregate(data[, y], list(data[, x]), FUN = "mean", na.rm = TRUE)
+    agr_sd <- aggregate(data[, y], list(data[, x]), FUN = "sd", na.rm = TRUE)
+    agr_n <- aggregate(data[complete.cases(data[, y]), y], list(data[complete.cases(data[, y]), x]), FUN = "length")
+    agr_df <- data.frame(x_lev = agr_m[, 1], agr_m = agr_m[, 2], agr_sd = agr_sd[, 2], agr_n = agr_n[, 2])
+
+    all_MOE <- qt((conf_lev / 2) + 0.5, df = all_n - 1) * all_sd / sqrt(all_n)
     all_Lower <- all_m - all_MOE
     all_Upper <- all_m + all_MOE
-    adf_all <- data.frame(cbind(PointEst=all_m, Lower=all_Lower, Upper=all_Upper))
-    #Calculates confidence intervals--By Level
+    adf_all <- data.frame(cbind(PointEst = all_m, Lower = all_Lower, Upper = all_Upper))
+
     if (asis == TRUE) {
       MOE <- NA
       Lower <- agr_df$agr_m
       Upper <- agr_df$agr_m
+    } else {
+      MOE <- qt((conf_lev / 2) + 0.5, df = agr_df$agr_n - 1) * agr_df$agr_sd / sqrt(agr_df$agr_n)
+      Lower <- agr_df$agr_m - MOE
+      Upper <- agr_df$agr_m + MOE
     }
-    if (asis == FALSE) {
-    MOE <- qt((conf_lev/2)+.5, df=agr_df$agr_n - 1) * agr_df$agr_sd/sqrt(agr_df$agr_n)
-    Lower <- agr_df$agr_m - MOE
-    Upper <- agr_df$agr_m + MOE
-    }
-    adf_alpha <- data.frame(Group=agr_df$x_lev, PointEst=agr_df$agr_m, Lower=Lower, Upper=Upper)
+
+    adf_alpha <- data.frame(Group = agr_df$x_lev, PointEst = agr_df$agr_m, Lower = Lower, Upper = Upper)
     rownames(adf_alpha) <- agr_df$x_lev
-    #  alpha_o <- order(rownames(adf_alpha), decreasing = T)
-    alpha_o <- order(agr_df$x_lev, decreasing = T)
-    adf_alpha <- adf_alpha[alpha_o, ]
-    adf_o <- order(adf_alpha[, "PointEst"], decreasing = T)
-    adf_numeric <- adf_alpha[adf_o, ]
-    return(list(adf_alpha=adf_alpha, adf_numeric=adf_numeric, adf_all= adf_all) )
+    alpha_o <- order(agr_df$x_lev, decreasing = TRUE)
+    adf_alpha <- adf_alpha[alpha_o, , drop = FALSE]
+    adf_o <- order(adf_alpha[, "PointEst"], decreasing = TRUE)
+    adf_numeric <- adf_alpha[adf_o, , drop = FALSE]
+    return(list(adf_alpha = adf_alpha, adf_numeric = adf_numeric, adf_all = adf_all))
   }
+
   ###################
   # Binary outcomes #
   ###################
-  #Binomial confidence intervals
-  binci <- function(x, n, alpha=0.05) {
+  binci <- function(x, n, alpha = 0.05) {
     conf_level <- 1 - alpha
-    #Make a data frame from the aggregated values
-    tbindf <- data.frame(x, n)
-    tbindf[, 2] <- tbindf[, 2] - tbindf[, 1]
-    #Binomial tests
-    tbintest <- apply(tbindf, 1, binom.test, conf.level = conf_level)
-    ci_df <- as.data.frame(cbind(sapply(tbintest, "[[", "estimate"),
-                                 matrix(sapply(tbintest, "[[", "conf.int"), ncol=2, byrow=T)))
-    #Create colnames
-    colnames(ci_df) <- c("PointEst","Lower","Upper")
+    res <- matrix(NA_real_, nrow = length(x), ncol = 3)
+    for (i in seq_along(x)) {
+      if (!is.na(x[i]) && !is.na(n[i]) && n[i] > 0) {
+        bt <- binom.test(x = x[i], n = n[i], conf.level = conf_level)
+        res[i, ] <- c(bt$estimate, bt$conf.int[1], bt$conf.int[2])
+      }
+    }
+    ci_df <- as.data.frame(res)
+    colnames(ci_df) <- c("PointEst", "Lower", "Upper")
     rownames(ci_df) <- NULL
     return(ci_df)
   }
 
   bconf <- function(x, y, data, conf_lev) {
-    #Aggregates outcome by factor
-    agr_sum <- aggregate(data[, y], list(data[, x]),  FUN="sum", na.rm=T)
-    agr_n <- aggregate(data[, y], list(data[, x]), FUN="length")
-    agr_df <- data.frame(x_lev=agr_sum[, 1], agr_sum=agr_sum[, 2], agr_n=agr_n[, 2])
-    #Calculates confidence intervals
-    adf_alpha <- binci(x=agr_df[,2], n=agr_df[,3], alpha=1 - conf_lev)
-    adf_alpha <- data.frame(Group=agr_df$x_lev, adf_alpha)
+    cc <- complete.cases(data[, c(x, y)])
+    data_cc <- data[cc, ]
+    y_num <- as.numeric(data_cc[, y])
 
-    adf_all <- binci(x=sum(agr_df[,2], na.rm=TRUE), n=sum(agr_df[,3], na.rm=TRUE), alpha=1 - conf_lev)
+    agr_sum <- aggregate(y_num, list(data_cc[, x]), FUN = "sum")
+    agr_n <- aggregate(y_num, list(data_cc[, x]), FUN = "length")
+    agr_df <- data.frame(x_lev = agr_sum[, 1], agr_sum = agr_sum[, 2], agr_n = agr_n[, 2])
+
+    adf_alpha <- binci(x = agr_df[, 2], n = agr_df[, 3], alpha = 1 - conf_lev)
+    adf_alpha <- data.frame(Group = agr_df$x_lev, adf_alpha)
+    adf_all <- binci(x = sum(agr_df[, 2], na.rm = TRUE), n = sum(agr_df[, 3], na.rm = TRUE), alpha = 1 - conf_lev)
 
     rownames(adf_alpha) <- agr_df$x_lev
-    #  alpha_o <- order(rownames(adf_alpha), decreasing = T)
-    alpha_o <- order(agr_df$x_lev, decreasing = T)
-    adf_alpha <- adf_alpha[alpha_o, ]
-    adf_o <- order(adf_alpha[, "PointEst"], decreasing = T)
-    adf_numeric <- adf_alpha[adf_o, ]
-    return(list(adf_alpha=adf_alpha, adf_numeric=adf_numeric, adf_all=adf_all) )
+    alpha_o <- order(agr_df$x_lev, decreasing = TRUE)
+    adf_alpha <- adf_alpha[alpha_o, , drop = FALSE]
+    adf_o <- order(adf_alpha[, "PointEst"], decreasing = TRUE)
+    adf_numeric <- adf_alpha[adf_o, , drop = FALSE]
+    return(list(adf_alpha = adf_alpha, adf_numeric = adf_numeric, adf_all = adf_all))
   }
+
   #################
   # Exact Poisson #
   #################
   pconf <- function(x, y, data, conf_lev) {
-    #Aggregate outcomes for all
-    all_sum <- sum(data[, y], na.rm=T)
+    all_sum <- sum(data[, y], na.rm = TRUE)
     all_n <- length(na.omit(data[, y]))
-    adf_all <- unlist(poisson.test(x=all_sum, T=all_n, conf.level= conf_lev)[c("estimate","conf.int")])
-    adf_all <- data.frame(matrix(adf_all, ncol=3))
+    adf_all <- unlist(poisson.test(x = all_sum, T = all_n, conf.level = conf_lev)[c("estimate", "conf.int")])
+    adf_all <- data.frame(matrix(adf_all, ncol = 3))
     colnames(adf_all) <- c("PointEst", "Lower", "Upper")
-    #Aggregates outcome by factor
-    agr_sum <- aggregate(data[, y], list(data[, x]), FUN="sum", na.rm=T)
-    agr_n <- aggregate(data[, y], list(data[, x]), FUN="length")
-    agr_df <- data.frame(x_lev=agr_sum[, 1], agr_sum=agr_sum[, 2], agr_n=agr_n[, 2])
-    #Calculates confidence intervals
-    adf_alpha <- matrix(ncol= 3, nrow= nrow(agr_df), byrow = TRUE)
+
+    agr_sum <- aggregate(data[, y], list(data[, x]), FUN = "sum", na.rm = TRUE)
+    agr_n <- aggregate(data[, y], list(data[, x]), FUN = "length")
+    agr_df <- data.frame(x_lev = agr_sum[, 1], agr_sum = agr_sum[, 2], agr_n = agr_n[, 2])
+
+    adf_alpha <- matrix(ncol = 3, nrow = nrow(agr_df), byrow = TRUE)
     for (i in 1:nrow(agr_df)) {
-      adf_alpha[i, ] <- unlist(poisson.test(x=agr_df[i,2], T=agr_df[i,3], conf.level= conf_lev)[c("estimate","conf.int")])
+      adf_alpha[i, ] <- unlist(poisson.test(x = agr_df[i, 2], T = agr_df[i, 3], conf.level = conf_lev)[c("estimate", "conf.int")])
     }
-    adf_alpha <- data.frame(Group=agr_df$x_lev, adf_alpha)
+    adf_alpha <- data.frame(Group = agr_df$x_lev, adf_alpha)
     colnames(adf_alpha) <- c("Group", "PointEst", "Lower", "Upper")
     rownames(adf_alpha) <- agr_df$x_lev
-    #  alpha_o <- order(rownames(adf_alpha), decreasing = T)
-    alpha_o <- order(agr_df$x_lev, decreasing = T)
-    adf_alpha <- adf_alpha[alpha_o, ]
-    adf_o <- order(adf_alpha[, "PointEst"], decreasing = T)
-    adf_numeric <- adf_alpha[adf_o, ]
-    return(list(adf_alpha=adf_alpha, adf_numeric=adf_numeric, adf_all=adf_all) )
+    alpha_o <- order(agr_df$x_lev, decreasing = TRUE)
+    adf_alpha <- adf_alpha[alpha_o, , drop = FALSE]
+    adf_o <- order(adf_alpha[, "PointEst"], decreasing = TRUE)
+    adf_numeric <- adf_alpha[adf_o, , drop = FALSE]
+    return(list(adf_alpha = adf_alpha, adf_numeric = adf_numeric, adf_all = adf_all))
   }
 
   conf <- function(x, y, data, conf_lev, dist) {
     switch(dist,
-           "t" =  tconf(x, y, data, conf_lev),
-           "b" =  bconf(x, y, data, conf_lev),
-           "p" =  pconf(x, y, data, conf_lev)
+           "t" = tconf(x, y, data, conf_lev),
+           "b" = bconf(x, y, data, conf_lev),
+           "p" = pconf(x, y, data, conf_lev)
     )
   }
 
   #######################################
   # Graphs for trajectories by time     #
   #######################################
-  #Binomial
-  fbconf <- function(x, xlev=NULL, y, z, data, conf_lev, Increment=1) {
-    #Aggregates outcome by factor
-    if( is.null(xlev)) {
-      data <- data
-    } else {
-      data <- data[ data[, x] %in% xlev,  ]
+  fbconf <- function(x, xlev = NULL, y, z, data, conf_lev, Increment = 1) {
+    if (!is.null(xlev)) {
+      data <- data[data[, x] %in% xlev, ]
     }
-    #Calculates confidence intervals for single units or in increments
-    if(Increment == 1) {
-      agr_sum <- aggregate(data[, y], list(data[, x] , data[, z]), FUN="sum", na.rm=TRUE)
-      agr_n <- aggregate(data[, y], list(data[, x] , data[, z]), FUN="length")
+    cc <- complete.cases(data[, c(x, y, z)])
+    data_cc <- data[cc, ]
+    y_num <- as.numeric(data_cc[, y])
+
+    if (Increment == 1) {
+      agr_sum <- aggregate(y_num, list(data_cc[, x], data_cc[, z]), FUN = "sum")
+      agr_n <- aggregate(y_num, list(data_cc[, x], data_cc[, z]), FUN = "length")
     } else {
-      agr_sum <- aggregate(data[, y], list(data[, x] , ceiling(data[, z]/Increment) ), FUN="sum", na.rm=TRUE)
-      agr_n <- aggregate(data[, y], list(data[, x] , ceiling(data[, z]/Increment) ), FUN="length")
+      agr_sum <- aggregate(y_num, list(data_cc[, x], ceiling(data_cc[, z] / Increment)), FUN = "sum")
+      agr_n <- aggregate(y_num, list(data_cc[, x], ceiling(data_cc[, z] / Increment)), FUN = "length")
     }
-    agr_df <- data.frame(x_lev=agr_sum[, 1], z_lev=as.integer(c(agr_sum[, 2])), agr_sum=agr_sum[, 3], agr_n=agr_n[, 3])
-    agr_df <- cbind(agr_df, binci(x=agr_df[,3], n=agr_df[,4], alpha=1 - conf_lev))
+    agr_df <- data.frame(x_lev = agr_sum[, 1], z_lev = as.integer(c(agr_sum[, 2])), agr_sum = agr_sum[, 3], agr_n = agr_n[, 3])
+    agr_df <- cbind(agr_df, binci(x = agr_df[, 3], n = agr_df[, 4], alpha = 1 - conf_lev))
     rownames(agr_df) <- 1:nrow(agr_df)
     return(agr_df)
   }
 
-  #Continuous outcomes
-  ftconf <- function(x, xlev=NULL, y, z, data, conf_lev, Increment=1, asis) {
-    Increment <- Increment
-    #Aggregates outcome by factor
-    if( is.null(xlev)) {
-      data <- data
-    } else {
-      data <- data[ data[, x] %in% xlev,  ]
+  ftconf <- function(x, xlev = NULL, y, z, data, conf_lev, Increment = 1, asis) {
+    if (!is.null(xlev)) {
+      data <- data[data[, x] %in% xlev, ]
     }
-    #Confidence interval data for increments
-    if(Increment == 1) {
-      agr_m <- aggregate(data[, y], list(data[, x] , data[, z]), FUN="mean", na.rm=TRUE)
-      agr_sd <- aggregate(data[, y], list(data[, x] , data[, z]), FUN="sd", na.rm=TRUE)
-      agr_n <- aggregate(data[, y], list(data[, x] , data[, z]), FUN="length")
-      agr_df <- data.frame(x_lev=agr_m[, 1], z_lev=as.integer(c(agr_m[, 2])) , agr_m=agr_m[, 3], agr_sd=agr_sd[, 3], agr_n=agr_n[, 3])
+    if (Increment == 1) {
+      agr_m <- aggregate(data[, y], list(data[, x], data[, z]), FUN = "mean", na.rm = TRUE)
+      agr_sd <- aggregate(data[, y], list(data[, x], data[, z]), FUN = "sd", na.rm = TRUE)
+      agr_n <- aggregate(data[, y], list(data[, x], data[, z]), FUN = "length")
     } else {
-      agr_m <- aggregate(data[, y], list(data[, x] , ceiling(data[, z]/Increment) ), FUN="mean", na.rm=TRUE)
-      agr_sd <- aggregate(data[, y], list(data[, x] , ceiling(data[, z]/Increment) ), FUN="sd", na.rm=TRUE)
-      agr_n <- aggregate(data[, y], list(data[, x] , ceiling(data[, z]/Increment) ), FUN="length")
-      agr_df <- data.frame(x_lev=agr_m[, 1], z_lev=as.integer(c(agr_m[, 2])), agr_m=agr_m[, 3], agr_sd=agr_sd[, 3], agr_n=agr_n[, 3])
+      agr_m <- aggregate(data[, y], list(data[, x], ceiling(data[, z] / Increment)), FUN = "mean", na.rm = TRUE)
+      agr_sd <- aggregate(data[, y], list(data[, x], ceiling(data[, z] / Increment)), FUN = "sd", na.rm = TRUE)
+      agr_n <- aggregate(data[, y], list(data[, x], ceiling(data[, z] / Increment)), FUN = "length")
     }
-    #Calculates confidence intervals
+    agr_df <- data.frame(x_lev = agr_m[, 1], z_lev = as.integer(c(agr_m[, 2])), agr_m = agr_m[, 3], agr_sd = agr_sd[, 3], agr_n = agr_n[, 3])
+
     if (asis == TRUE) {
       MOE <- NA
       Lower <- agr_df$agr_m
       Upper <- agr_df$agr_m
-    }
-    if (asis == FALSE) {
-      MOE <- qt((conf_lev/2)+.5, df=agr_df$agr_n - 1) * agr_df$agr_sd/sqrt(agr_df$agr_n)
+    } else {
+      MOE <- qt((conf_lev / 2) + 0.5, df = agr_df$agr_n - 1) * agr_df$agr_sd / sqrt(agr_df$agr_n)
       Lower <- agr_df$agr_m - MOE
       Upper <- agr_df$agr_m + MOE
     }
-    adf_alpha <- data.frame(cbind(PointEst=agr_df$agr_m, Lower=Lower, Upper=Upper))
+    adf_alpha <- data.frame(cbind(PointEst = agr_df$agr_m, Lower = Lower, Upper = Upper))
     agr_df <- cbind(agr_df, adf_alpha)
-    return(agr_df )
+    return(agr_df)
   }
 
-  #Exact Poisson
-  fpconf <- function(x, xlev=NULL, y, z, data, conf_lev, Increment=1) {
-    #Aggregates outcome by factor
-    if( is.null(xlev)) {
-      data <- data
-    } else {
-      data <- data[ data[, x] %in% xlev,  ]
+  fpconf <- function(x, xlev = NULL, y, z, data, conf_lev, Increment = 1) {
+    if (!is.null(xlev)) {
+      data <- data[data[, x] %in% xlev, ]
     }
-    #Confidence interval data for increments
-    if(Increment == 1) {
-      agr_sum <- aggregate(data[, y] ~ data[, x]+ data[, z], FUN="sum", na.rm=TRUE)
-      agr_n <- aggregate(data[, y] ~ data[, x]+ data[, z], FUN="length")
-      agr_df <- data.frame(x_lev=agr_sum[, 1], z_lev=as.integer(c(agr_sum[, 2])), agr_sum=agr_sum[, 3], agr_n=agr_n[, 3])
+    if (Increment == 1) {
+      agr_sum <- aggregate(data[, y] ~ data[, x] + data[, z], FUN = "sum", na.rm = TRUE)
+      agr_n <- aggregate(data[, y] ~ data[, x] + data[, z], FUN = "length")
     } else {
-      agr_sum <- aggregate(data[, y] ~ data[, x]+ ceiling(data[, z]/Increment), FUN="sum", na.rm=TRUE)
-      agr_n <- aggregate(data[, y] ~ data[, x]+ ceiling(data[, z]/Increment), FUN="length")
-      agr_df <- data.frame(x_lev=agr_sum[, 1], z_lev=as.integer(c(agr_sum[, 2])), agr_sum=agr_sum[, 3], agr_n=agr_n[, 3])
+      agr_sum <- aggregate(data[, y] ~ data[, x] + ceiling(data[, z] / Increment), FUN = "sum", na.rm = TRUE)
+      agr_n <- aggregate(data[, y] ~ data[, x] + ceiling(data[, z] / Increment), FUN = "length")
     }
-    #Calculates confidence intervals
-    adf_alpha <- matrix(ncol= 3, nrow= nrow(agr_df), byrow = TRUE)
+    agr_df <- data.frame(x_lev = agr_sum[, 1], z_lev = as.integer(c(agr_sum[, 2])), agr_sum = agr_sum[, 3], agr_n = agr_n[, 3])
+
+    adf_alpha <- matrix(ncol = 3, nrow = nrow(agr_df), byrow = TRUE)
     for (i in 1:nrow(agr_df)) {
-      adf_alpha[i, ] <- unlist(poisson.test(x=agr_df[i,3], T=agr_df[i,4], conf.level= conf_lev)[c("estimate","conf.int")])
+      adf_alpha[i, ] <- unlist(poisson.test(x = agr_df[i, 3], T = agr_df[i, 4], conf.level = conf_lev)[c("estimate", "conf.int")])
     }
     adf_alpha <- data.frame(adf_alpha)
     colnames(adf_alpha) <- c("PointEst", "Lower", "Upper")
     agr_df <- cbind(agr_df, adf_alpha)
-    return(agr_df=agr_df )
+    return(agr_df)
   }
 
-  fconf <- function(x, xlev=NULL, y, z, data, conf_lev,
-                    Increment=1, dist) {
+  fconf <- function(x, xlev = NULL, y, z, data, conf_lev, Increment = 1, dist) {
     switch(dist,
-           "t" =  ftconf(x, xlev, y, z, data, conf_lev, Increment, asis),
-           "b" =  fbconf(x, xlev, y, z, data, conf_lev, Increment),
-           "p" =  fpconf(x, xlev, y, z, data, conf_lev, Increment)
+           "t" = ftconf(x, xlev, y, z, data, conf_lev, Increment, asis),
+           "b" = fbconf(x, xlev, y, z, data, conf_lev, Increment),
+           "p" = fpconf(x, xlev, y, z, data, conf_lev, Increment)
     )
   }
+
   ################################################################################
-  #      Function to get overall trend confidence intervals, no grouping         #
+  # Function to get overall trend confidence intervals, no grouping               #
   ################################################################################
-  #Binomial
   ftotBconf <- function(y, z, data, conf_lev, Increment) {
-    #Calculates confidence intervals for single units or in increments
-    if(Increment == 1) {
-      agr_sum <- aggregate(data[, y], list(data[, z]), FUN="sum", na.rm=TRUE)
-      agr_n <- aggregate(data[, y], list(data[, z]), FUN="length")
+    cc <- complete.cases(data[, c(y, z)])
+    data_cc <- data[cc, ]
+    y_num <- as.numeric(data_cc[, y])
+
+    if (Increment == 1) {
+      agr_sum <- aggregate(y_num, list(data_cc[, z]), FUN = "sum")
+      agr_n <- aggregate(y_num, list(data_cc[, z]), FUN = "length")
     } else {
-      agr_sum <- aggregate(data[, y], list(ceiling(data[, z]/Increment) ), FUN="sum", na.rm=TRUE)
-      agr_n <- aggregate(data[, y], list(ceiling(data[, z]/Increment) ), FUN="length")
+      agr_sum <- aggregate(y_num, list(ceiling(data_cc[, z] / Increment)), FUN = "sum")
+      agr_n <- aggregate(y_num, list(ceiling(data_cc[, z] / Increment)), FUN = "length")
     }
-    agr_df <- data.frame(z_lev=as.integer(c(agr_sum[, 1])), agr_sum=agr_sum[, 2], agr_n=agr_n[, 2])
-    agr_df <- cbind(agr_df, binci(x=agr_df[,2], n=agr_df[,3], alpha=1 - conf_lev))
+    agr_df <- data.frame(z_lev = as.integer(c(agr_sum[, 1])), agr_sum = agr_sum[, 2], agr_n = agr_n[, 2])
+    agr_df <- cbind(agr_df, binci(x = agr_df[, 2], n = agr_df[, 3], alpha = 1 - conf_lev))
     rownames(agr_df) <- 1:nrow(agr_df)
     return(agr_df)
   }
 
-  #Continuous outcomes
   ftotTconf <- function(y, z, data, conf_lev, Increment, asis) {
-    #Confidence interval data for increments
-    if(Increment == 1) {
-      agr_m <- aggregate(data[, y], list( data[, z]), FUN="mean", na.rm=TRUE)
-      agr_sd <- aggregate(data[, y], list(data[, z]), FUN="sd", na.rm=TRUE)
-      agr_n <- aggregate(data[, y], list(data[, z]), FUN="length")
-      agr_df <- data.frame(z_lev=as.integer(c(agr_m[, 1])), agr_m=agr_m[, 2], agr_sd=agr_sd[, 2], agr_n=agr_n[, 2])
+    if (Increment == 1) {
+      agr_m <- aggregate(data[, y], list(data[, z]), FUN = "mean", na.rm = TRUE)
+      agr_sd <- aggregate(data[, y], list(data[, z]), FUN = "sd", na.rm = TRUE)
+      agr_n <- aggregate(data[, y], list(data[, z]), FUN = "length")
     } else {
-      agr_m <- aggregate(data[, y], list(ceiling(data[, z]/Increment) ), FUN="mean", na.rm=TRUE)
-      agr_sd <- aggregate(data[, y], list(ceiling(data[, z]/Increment) ), FUN="sd", na.rm=TRUE)
-      agr_n <- aggregate(data[, y], list(ceiling(data[, z]/Increment) ), FUN="length")
-      agr_df <- data.frame(z_lev= as.integer(c(agr_m[, 1])), agr_m=agr_m[, 2], agr_sd=agr_sd[, 2], agr_n=agr_n[, 2])
+      agr_m <- aggregate(data[, y], list(ceiling(data[, z] / Increment)), FUN = "mean", na.rm = TRUE)
+      agr_sd <- aggregate(data[, y], list(ceiling(data[, z] / Increment)), FUN = "sd", na.rm = TRUE)
+      agr_n <- aggregate(data[, y], list(ceiling(data[, z] / Increment)), FUN = "length")
     }
-    #Calculates confidence intervals
-      MOE <- qt((conf_lev/2)+.5, df=agr_df$agr_n - 1) * agr_df$agr_sd/sqrt(agr_df$agr_n)
+    agr_df <- data.frame(z_lev = as.integer(c(agr_m[, 1])), agr_m = agr_m[, 2], agr_sd = agr_sd[, 2], agr_n = agr_n[, 2])
+
+    MOE <- qt((conf_lev / 2) + 0.5, df = agr_df$agr_n - 1) * agr_df$agr_sd / sqrt(agr_df$agr_n)
     Lower <- agr_df$agr_m - MOE
     Upper <- agr_df$agr_m + MOE
-    adf_alpha <- data.frame(cbind(PointEst=agr_df$agr_m, Lower=Lower, Upper=Upper))
+    adf_alpha <- data.frame(cbind(PointEst = agr_df$agr_m, Lower = Lower, Upper = Upper))
     agr_df <- cbind(agr_df, adf_alpha)
-    return(agr_df )
+    return(agr_df)
   }
 
-  #Exact Poisson
   ftotPconf <- function(y, z, data, conf_lev, Increment) {
-    #Confidence interval data for increments
-    if(Increment == 1) {
-      agr_sum <- aggregate(data[, y] ~ data[, z], FUN="sum", na.rm=TRUE)
-      agr_n <- aggregate(data[, y] ~ data[, z], FUN="length")
-      agr_df <- data.frame(z_lev= as.integer(c(agr_sum[, 1])), agr_sum=agr_sum[, 2], agr_n=agr_n[, 2])
+    if (Increment == 1) {
+      agr_sum <- aggregate(data[, y] ~ data[, z], FUN = "sum", na.rm = TRUE)
+      agr_n <- aggregate(data[, y] ~ data[, z], FUN = "length")
     } else {
-      agr_sum <- aggregate(data[, y] ~ ceiling(data[, z]/Increment), FUN="sum", na.rm=TRUE)
-      agr_n <- aggregate(data[, y] ~ ceiling(data[, z]/Increment), FUN="length")
-      agr_df <- data.frame(z_lev= as.integer(c(agr_sum[, 1])), agr_sum=agr_sum[, 2], agr_n=agr_n[, 2])
+      agr_sum <- aggregate(data[, y] ~ ceiling(data[, z] / Increment), FUN = "sum", na.rm = TRUE)
+      agr_n <- aggregate(data[, y] ~ ceiling(data[, z] / Increment), FUN = "length")
     }
-    #Calculates confidence intervals
-    adf_alpha <- matrix(ncol= 3, nrow= nrow(agr_df), byrow = TRUE)
+    agr_df <- data.frame(z_lev = as.integer(c(agr_sum[, 1])), agr_sum = agr_sum[, 2], agr_n = agr_n[, 2])
+
+    adf_alpha <- matrix(ncol = 3, nrow = nrow(agr_df), byrow = TRUE)
     for (i in 1:nrow(agr_df)) {
-      adf_alpha[i, ] <- unlist(poisson.test(x=agr_df[i,2], T=agr_df[i, 3], conf.level= conf_lev)[c("estimate","conf.int")])
+      adf_alpha[i, ] <- unlist(poisson.test(x = agr_df[i, 2], T = agr_df[i, 3], conf.level = conf_lev)[c("estimate", "conf.int")])
     }
     adf_alpha <- data.frame(adf_alpha)
     colnames(adf_alpha) <- c("PointEst", "Lower", "Upper")
     agr_df <- cbind(agr_df, adf_alpha)
-    return(agr_df=agr_df )
+    return(agr_df)
   }
 
   ftotconf <- function(y, z, data, conf_lev, Increment, dist) {
-    switch(dist,                #"var" and can be used anywhere in server.r.
-           "t" =  ftotTconf(y, z, data, conf_lev, Increment, asis),
-           "b" =  ftotBconf(y, z, data, conf_lev, Increment),
-           "p" =  ftotPconf(y, z, data, conf_lev, Increment)
+    switch(dist,
+           "t" = ftotTconf(y, z, data, conf_lev, Increment, asis),
+           "b" = ftotBconf(y, z, data, conf_lev, Increment),
+           "p" = ftotPconf(y, z, data, conf_lev, Increment)
     )
   }
-  # Run the function above #
-  if(!is.null(z)) {
-    time_confint_all <- ftotconf(y=y, z=z, data=data, conf_lev=conf.int,
-                                 Increment=Increment, dist=dist)
+
+  if (!is.null(z)) {
+    time_confint_all <- ftotconf(y = y, z = z, data = data, conf_lev = conf.int, Increment = Increment, dist = dist)
   } else {
     time_confint_all <- NULL
   }
 
-  # Rolling time #
-  fncRollTime <- function(data, x, y, z, Increment, dist="t", conf_lev=.95) {
-    #Get summary of values
+  # Rolling time
+  fncRollTime <- function(data, x, y, z, Increment, dist = "t", conf_lev = 0.95) {
     Time.Period.Length <- length(na.omit(unique(data[, z])))
     Increment.Length <- Time.Period.Length - (Increment - 1)
     Time.Period.Values <- na.omit(unique(data[, z]))
     oTPV <- order(Time.Period.Values)
     Time.Period.Values <- Time.Period.Values[oTPV]
-    #Get time periods for aggregating rates
+
     i <- 1
     Time.Periods <- list()
-    while( i <= Increment.Length) {
-      Time.Periods[[i]] <- Time.Period.Values[i:(i + (Increment -1))]
-      i = i + 1
+    while (i <= Increment.Length) {
+      Time.Periods[[i]] <- Time.Period.Values[i:(i + (Increment - 1))]
+      i <- i + 1
     }
-    #Main title: Get first and last time points
+
     Time.Start.Label <- lapply(Time.Periods, `[[`, 1)
     Time.Stop.Label <- lapply(Time.Periods, `[[`, Increment)
-    #Aggregate values
+
     AggrY <- list()
-    for (i in 1:length(Time.Periods )) {
+    for (i in 1:length(Time.Periods)) {
       switch(dist,
-             "t"   = AggrY[[i]] <- tconf(x=x, y=y, data=data[data[, z] %in% Time.Periods[[i]], ],
-                                         conf_lev=conf_lev),
-             "b"   = AggrY[[i]] <- bconf(x=x, y=y, data=data[data[, z] %in% Time.Periods[[i]], ],
-                                         conf_lev=conf_lev),
-             "p"   = AggrY[[i]] <- pconf(x=x, y=y, data=data[data[, z] %in% Time.Periods[[i]], ],
-                                         conf_lev=conf_lev)
+             "t" = AggrY[[i]] <- tconf(x = x, y = y, data = data[data[, z] %in% Time.Periods[[i]], ], conf_lev = conf_lev),
+             "b" = AggrY[[i]] <- bconf(x = x, y = y, data = data[data[, z] %in% Time.Periods[[i]], ], conf_lev = conf_lev),
+             "p" = AggrY[[i]] <- pconf(x = x, y = y, data = data[data[, z] %in% Time.Periods[[i]], ], conf_lev = conf_lev)
       )
     }
-    #Add in other values to each of the 3 lists
-    for (i in 1:length(AggrY )) {
+
+    for (i in 1:length(AggrY)) {
       AggrY[[i]][[1]]$Rolling <- Increment
       AggrY[[i]][[2]]$Rolling <- Increment
       AggrY[[i]][[3]]$Rolling <- Increment
     }
-    for(j in 1:length(Time.Periods )) {
+    for (j in 1:length(Time.Periods)) {
       for (i in 1:3) {
         AggrY[[j]][[i]]$Start <- Time.Start.Label[[j]]
         AggrY[[j]][[i]]$Stop <- Time.Stop.Label[[j]]
       }
     }
+
     roll_alpha <- do.call(rbind.data.frame, lapply(AggrY, `[[`, 1))
     roll_all <- do.call(rbind.data.frame, lapply(AggrY, `[[`, 3))
-    return(list("Rolling"=roll_alpha, "Rolling.All"=roll_all))
+    return(list("Rolling" = roll_alpha, "Rolling.All" = roll_all))
   }
-  # Run the function above #
-  if(!is.null(rolling)) {
-    roll_confint <- fncRollTime(data=data, x=x, y=y, z=z, Increment=rolling,
-                                dist=dist, conf_lev=conf.int)
+
+  if (!is.null(rolling)) {
+    roll_confint <- fncRollTime(data = data, x = x, y = y, z = z, Increment = rolling, dist = dist, conf_lev = conf.int)
   } else {
     roll_confint <- NULL
   }
 
-  #Group level clustering ICC, MOR, Design effects
-  fncIccMorDe <- function(x, y, data, dist="t") {
-    # one-way ANOVA
+  # Group level clustering ICC, MOR, Design effects
+  fncIccMorDe <- function(x, y, data, dist = "t") {
     anova_model <- aov(data[, y] ~ data[, x])
-    # ANOVA table
     anova_results <- summary(anova_model)
-    # Mean squares
     ms_bw <- anova_results[[1]]$"Mean Sq"[1]
     ms_wn <- anova_results[[1]]$"Mean Sq"[2]
-    # number of observations per group
     k <- length(na.omit(unique(data[, x])))
-    #Average number per cluster
     kn <- mean(table(data[, x]))
 
-    # Intraclass correlation #
-    if(dist %in% c("t","p")) {
+    if (dist %in% c("t", "p")) {
       ICC <- (ms_bw - ms_wn) / (ms_bw + (kn - 1) * ms_wn)
     }
-    if(dist == "b") {
-      ICC <- ms_bw/ (ms_bw + (3.14^2/3))
+    if (dist == "b") {
+      ICC <- ms_bw / (ms_bw + (3.14^2 / 3))
     }
-    # Median Odds Ratio (MOR) #
-    if(dist == "b") {
+    if (dist == "b") {
       MOR <- exp(sqrt(2 * ICC) * qnorm(0.75))
     } else {
       MOR <- NA
     }
-    # Design effects (>= 2, don't ignore clustering) #
     DE <- 1 + (kn - 1) * ICC
-    return(c("Intraclass.Correlation.Coefficient"=ICC, "Median.Odds.Ratio"=MOR,
-             "Dessign.Effect"=DE))
+    return(c("Intraclass.Correlation.Coefficient" = ICC, "Median.Odds.Ratio" = MOR, "Dessign.Effect" = DE))
   }
-  #Run the function above
-  if(cluster==TRUE) {
-    cluster_res <- fncIccMorDe(x=x, y=y, data=data, dist=dist)
+
+  if (cluster == TRUE) {
+    cluster_res <- fncIccMorDe(x = x, y = y, data = data, dist = dist)
   } else {
     cluster_res <- NULL
   }
 
-  main_confint <- conf(x=x, y=y, data=data, conf_lev=conf.int, dist=dist)
-  if(!is.null(z)) {
-    time_confint <- fconf(x=x, xlev=NULL, y=y, z=z, data, conf_lev=conf.int,
-                          Increment=Increment, dist=dist)
+  main_confint <- conf(x = x, y = y, data = data, conf_lev = conf.int, dist = dist)
+
+  if (!is.null(z)) {
+    time_confint <- fconf(x = x, xlev = NULL, y = y, z = z, data, conf_lev = conf.int, Increment = Increment, dist = dist)
   } else {
     time_confint <- NULL
   }
@@ -535,10 +499,7 @@ group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
   #####################
   ## Empirical Bayes ##
   #####################
-  eb_est_lev2 <- function(x, y, data,
-                          dist = c("auto", "b", "t"),
-                          conf.int = 0.95,
-                          REML = TRUE) {
+  eb_est_lev2 <- function(x, y, data, dist = c("auto", "b", "t"), conf.int = 0.95, REML = TRUE) {
     dist <- match.arg(dist)
 
     # 1. Clean missing values
@@ -573,19 +534,35 @@ group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
     z <- qnorm(1 - (1 - conf.int) / 2)
 
     if (dist == "t") {
-      # Pooled within-facility variance (sigma^2)
+      if (k < 2 || sum(n_vec - 1) <= 0) {
+        warning("Empirical Bayes (dist='t') requires at least 2 groups and repeated observations within groups; returning unshrunk group means with NA intervals.")
+        out <- data.frame(
+          group = grp_names,
+          n = n_vec,
+          obs_mean = obs_vec,
+          R = rep(NA_real_, k),
+          eb_mean = obs_vec,
+          eb_lower = rep(NA_real_, k),
+          eb_upper = rep(NA_real_, k),
+          stringsAsFactors = FALSE
+        )
+        names(out)[1] <- x
+        return(out)
+      }
+
       within_sd <- as.numeric(tapply(y, grp, sd))
       within_sd[is.na(within_sd)] <- 0
       sigma_sq <- sum((n_vec - 1) * (within_sd^2)) / sum(n_vec - 1)
+      if (!is.finite(sigma_sq) || sigma_sq <= 0) {
+        sigma_sq <- 1e-12
+      }
       within_var <- sigma_sq / n_vec
 
-      # Optimize tau^2 via REML or ML log-likelihood
       neg_loglik <- function(log_tau_sq) {
         tau_sq <- exp(log_tau_sq)
         v_i <- tau_sq + within_var
         w_i <- 1 / v_i
         mu_hat <- sum(w_i * obs_vec) / sum(w_i)
-
         ll <- -0.5 * sum(log(v_i) + ((obs_vec - mu_hat)^2) / v_i)
         if (REML) {
           ll <- ll - 0.5 * log(sum(w_i))
@@ -596,11 +573,13 @@ group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
       opt <- optimize(neg_loglik, interval = c(-20, 20))
       tau_sq <- if (opt$minimum <= -19.9) 0 else exp(opt$minimum)
 
-      # Inverse-variance weighted grand mean (matches lmer fixed intercept)
+      if (tau_sq == 0) {
+        warning("Estimated between-group variance (tau^2) is 0; all Empirical Bayes estimates shrink completely to the grand mean.")
+      }
+
       w_i <- 1 / (tau_sq + within_var)
       peer_mean <- sum(w_i * obs_vec) / sum(w_i)
 
-      # Reliability, shrunken BLUPs, and posterior SE (including intercept uncertainty)
       R_vec <- tau_sq / (tau_sq + within_var)
       eb_est <- (R_vec * obs_vec) + ((1 - R_vec) * peer_mean)
       post_var <- (R_vec * within_var) + ((1 - R_vec)^2 / sum(w_i))
@@ -616,12 +595,29 @@ group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
         eb_upper = eb_est + (z * post_se),
         stringsAsFactors = FALSE
       )
-
     } else {
       # Binary outcome: Stabilized Laplace-approximated Binomial-Normal on logit scale
       y_sum <- as.numeric(tapply(y, grp, sum))
+      tot_events <- sum(y_sum)
+      tot_n <- sum(n_vec)
 
-      # Helper: solve conditional modes (eta_i) with step damping and bounds
+      # Guard against degenerate binary datasets (k < 2 or all 0s / all 1s)
+      if (k < 2 || tot_n <= 0 || tot_events == 0 || tot_events == tot_n) {
+        warning("Empirical Bayes (dist='b') requires at least 2 groups and variation in binary outcomes (not all 0s or all 1s); returning unshrunk proportions with NA intervals.")
+        out <- data.frame(
+          group = grp_names,
+          n = n_vec,
+          obs_mean = obs_vec,
+          R = rep(NA_real_, k),
+          eb_mean = obs_vec,
+          eb_lower = rep(NA_real_, k),
+          eb_upper = rep(NA_real_, k),
+          stringsAsFactors = FALSE
+        )
+        names(out)[1] <- x
+        return(out)
+      }
+
       solve_modes <- function(mu, tau_sq) {
         if (tau_sq <= 1e-12) return(rep(mu, k))
         eta <- rep(pmin(pmax(mu, -12), 12), k)
@@ -630,45 +626,44 @@ group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
           w <- pmax(n_vec * p * (1 - p), 1e-12)
           grad <- (y_sum - n_vec * p) - (eta - mu) / tau_sq
           hess <- w + 1 / tau_sq
-          step <- pmin(pmax(grad / hess, -2), 2) # Damp large Newton steps
-          eta <- pmin(pmax(eta + step, -15), 15) # Prevent plogis() saturation
+          step <- pmin(pmax(grad / hess, -2), 2)
+          eta <- pmin(pmax(eta + step, -15), 15)
           if (max(abs(step)) < 1e-8) break
         }
         return(eta)
       }
 
-      # Jointly optimize global log-odds (mu) and log(tau^2) via Laplace marginal likelihood
       neg_laplace_ll <- function(par) {
         mu <- par[1]
         tau_sq <- exp(par[2])
         eta <- solve_modes(mu, tau_sq)
         p <- pmin(pmax(plogis(eta), 1e-12), 1 - 1e-12)
         w <- n_vec * p * (1 - p)
-
         log_lik_data <- sum(dbinom(y_sum, size = n_vec, prob = p, log = TRUE))
         log_prior <- -0.5 * sum(log(tau_sq) + ((eta - mu)^2) / tau_sq)
         log_det_hess <- -0.5 * sum(log(w + 1 / tau_sq))
-
         val <- -(log_lik_data + log_prior + log_det_hess)
         if (!is.finite(val)) return(1e10)
         return(val)
       }
 
-      init_mu <- qlogis(min(max(sum(y_sum) / sum(n_vec), 1e-4), 1 - 1e-4))
-      opt <- optim(c(init_mu, 0), neg_laplace_ll, method = "L-BFGS-B",
-                   lower = c(-12, -15), upper = c(12, 10))
-
+      init_mu <- qlogis(min(max(tot_events / tot_n, 1e-4), 1 - 1e-4))
+      opt <- optim(c(init_mu, 0), neg_laplace_ll, method = "L-BFGS-B", lower = c(-12, -15), upper = c(12, 10))
       mu_hat <- opt$par[1]
       tau_sq <- if (opt$par[2] <= -14.9) 0 else exp(opt$par[2])
-      eta_hat <- solve_modes(mu_hat, tau_sq)
 
-      # Facility-specific sampling variance on logit scale: 1 / (n * p_i * (1 - p_i))
+      if (tau_sq == 0) {
+        warning("Estimated between-group variance (tau^2) is 0; all Empirical Bayes estimates shrink completely to the grand mean.")
+      }
+
+      eta_hat <- solve_modes(mu_hat, tau_sq)
       eb_est <- plogis(eta_hat)
-      within_var_logit <- 1 / (n_vec * eb_est * (1 - eb_est))
+      within_var_logit <- 1 / pmax(n_vec * eb_est * (1 - eb_est), 1e-12)
       R_vec <- tau_sq / (tau_sq + within_var_logit)
 
-      # Posterior SE on logit scale and back-transformed asymmetric intervals
-      post_var_logit <- 1 / ((1 / within_var_logit) + ifelse(tau_sq > 0, 1 / tau_sq, 1e12))
+      # Include intercept uncertainty so intervals do not collapse to 0 width when tau_sq == 0
+      w_logit <- 1 / (tau_sq + within_var_logit)
+      post_var_logit <- (R_vec * within_var_logit) + ((1 - R_vec)^2 / sum(w_logit))
       post_se_logit <- sqrt(post_var_logit)
 
       out <- data.frame(
@@ -688,28 +683,22 @@ group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
   }
 
   ## Run empirical Bayes function ##
-  # First list eb_alpha and eb_numeric
   eb_alpha <- NULL
   eb_numeric <- NULL
-
   if (all(!c(asis, quarts)) && dist %in% c("b", "t")) {
-    eb_data <- eb_est_lev2(x = x, y = y, data = data, dist = dist,
-                           conf.int = conf.int, REML = TRUE)
-
-    # Alpha numeric order
+    eb_data <- eb_est_lev2(x = x, y = y, data = data, dist = dist, conf.int = conf.int, REML = TRUE)
     eb_alpha <- data.frame(
-      Group    = eb_data[, 1],
+      Group = eb_data[, 1],
       Observed = eb_data$obs_mean,
       PointEst = eb_data$eb_mean,
-      Lower    = eb_data$eb_lower,
-      Upper    = eb_data$eb_upper
+      Lower = eb_data$eb_lower,
+      Upper = eb_data$eb_upper
     )
     rownames(eb_alpha) <- eb_data[, 1]
     eb_o <- order(eb_data[, 1], decreasing = TRUE)
-    eb_alpha <- eb_alpha[eb_o, ]
-
+    eb_alpha <- eb_alpha[eb_o, , drop = FALSE]
     eb_o <- order(eb_alpha[, "PointEst"], decreasing = TRUE)
-    eb_numeric <- eb_alpha[eb_o, ]
+    eb_numeric <- eb_alpha[eb_o, , drop = FALSE]
   } else {
     eb_data <- NULL
     eb_alpha <- NULL
@@ -719,12 +708,19 @@ group <- function(x, y, z=NULL, data, dist="t", conf.int=0.95, increment=1,
   #################
   ## return list ##
   #################
-  xyz <- list(Group.CI=main_confint, Time.CI=list(Group=time_confint, All=time_confint_all),
-       Roll.CI=roll_confint, EB.CI= list(EB.Alpha=eb_alpha, EB.Numeric=eb_numeric), Clustering=cluster_res, Quartiles=Quartiles,
-       Variables=c(x=x, y=y, z=z), CI=conf.int)
-  class(xyz) <- c("group","ham", "list")
-
+  xyz <- list(
+    Group.CI = main_confint,
+    Time.CI = list(Group = time_confint, All = time_confint_all),
+    Roll.CI = roll_confint,
+    EB.CI = list(EB.Alpha = eb_alpha, EB.Numeric = eb_numeric),
+    Clustering = cluster_res,
+    Quartiles = Quartiles,
+    Variables = c(x = x, y = y, z = z),
+    CI = conf.int
+  )
+  class(xyz) <- c("group", "ham", "list")
   return(xyz)
 }
+
 
 
