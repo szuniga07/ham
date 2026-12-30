@@ -1853,3 +1853,24 @@ plot(x=gr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red", overall=TR
 ```
 
 <img src="man/figures/README-plotEB1b-1.png" width="100%" />
+
+<br>
+
+# Targets and Projections
+
+Let’s take at how we are doing in reaching an average of 100 flu
+vaccinations by the end of the year and including our most recent 3
+months of data. We see we are under-performing, how do we catch up?
+
+Let us take a look at the projected and adjusted values in a graph.
+
+``` r
+fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
+plot(fluGoalCurrent, digits= 3)
+```
+
+<img src="man/figures/README-plottarget1b-1.png" width="100%" />
+
+We’ll need to get 116 flu vaccinations in each of the remaining months
+lets us hit the target of an average of 100 vaccinations by the end of
+the year.

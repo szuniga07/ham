@@ -61,6 +61,11 @@ This vignette will introduce ham's features in the following functions:
 
 * npv: Calculates financial summary values such as the net present value, present value, internal rate of return, crossover rate, and the payback period.
 
+* maxb: Identifies the maximum and minimum beta coefficients from the equivalent of a simple linear regression. This is to help decision makers understand the ultimate level
+of change based on current data.
+
+* target: Shows the level of projected growth, in a straight line, to achieve targets. Helps decision-makers see the projected growth as well as the level needed to make-up for under-performing achievement. In other words, we can figure out how much we need to imrprove in the remaining months to reach our target.
+
 * There are also printing and plotting options to help review your results.
 
 
@@ -779,7 +784,29 @@ Another helpful use of this graph is to show when predictors are not important. 
 
 <br>
 
-## 9. Discussion
+## 9. target: Shows the level of projected growth, in a straight line, to achieve targets. Helps decision-makers see the projected growth as well as the level needed to make-up for under-performing achievement. In other words, we can figure out how much we need to imrprove in the remaining months to reach our target.
+
+Let's take at how we are doing in reaching an average of 100 flu vaccinations by the end of the year and including our most recent 3 months of data. We see we are under-performing, how do we catch up?
+
+```{r target1 projections}
+fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
+# after 3 months, we are underperforming but if we achieve 116 flu vaccinations
+# per month, we can hit the target of average 100 vaccinations. The 'Adjusted'
+# data shows our year-to-date average gradually increasing to 100.
+print(fluGoalCurrent[c("Projected", "Adjusted")])
+```
+
+Let us take a look at the projected and adjusted values in a graph.
+
+```{r plottarget1, fig.dim = c(8.5, 6.25)}
+plot(fluGoalCurrent, digits= 3)
+```
+
+We'll need to get  116 flu vaccinations in each of the remaining months lets us hit the target of an average of 100 vaccinations by the end of the year.
+
+<br>
+
+## 10. Discussion
 
 The ham package can be helpful in identifying differences between intervention and control groups. And can help spot trends in the data with the group() function. 
 
@@ -797,6 +824,6 @@ Hopefully, the ham package can help you from start to finish in your study.
 
 <br>
 
-## 10. References
+## 11. References
 
 See Description for author list.
