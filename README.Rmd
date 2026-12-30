@@ -631,6 +631,8 @@ New functions
 
 * Empirical Bayes shrunken estimates. A helpful option when examining group differences is to use the Empirical Bayes (EB) shrinkage factor to adjust for between-group variance and differing sample sizes. In other words, estimates are pulled closer to the overall means. This can be helpful when considering outcome rates of a hospital system with hospitals of varying patient volumes. Some rates with low volumes may look 'too high' or 'too low'.
 
+* target: Shows the level of projected growth, in a straight line, to achieve targets. Helps decision-makers see the projected growth as well as the level needed to make-up for under-performing achievement. In other words, we can figure out how much we need to imrprove in the remaining months to reach our target.
+
 * Added “Number Needed to Treat” to Bayes targets.
 
 Improved features
@@ -771,7 +773,7 @@ Let us take a look at the projected and adjusted values in a graph.
 
 ```{r plottarget1b, fig.dim = c(8.5, 6.25)}
 fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
-plot(fluGoalCurrent, digits= 3)
+plot(fluGoalCurrent, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
 ```
 
 We'll need to get  116 flu vaccinations in each of the remaining months lets us hit the target of an average of 100 vaccinations by the end of the year.

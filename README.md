@@ -1626,6 +1626,12 @@ New functions
   with hospitals of varying patient volumes. Some rates with low volumes
   may look ‘too high’ or ‘too low’.
 
+- target: Shows the level of projected growth, in a straight line, to
+  achieve targets. Helps decision-makers see the projected growth as
+  well as the level needed to make-up for under-performing achievement.
+  In other words, we can figure out how much we need to imrprove in the
+  remaining months to reach our target.
+
 - Added “Number Needed to Treat” to Bayes targets.
 
 Improved features
@@ -1866,7 +1872,7 @@ Let us take a look at the projected and adjusted values in a graph.
 
 ``` r
 fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
-plot(fluGoalCurrent, digits= 3)
+plot(fluGoalCurrent, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
 ```
 
 <img src="man/figures/README-plottarget1b-1.png" width="100%" />

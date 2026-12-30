@@ -124,16 +124,16 @@ The results show up from "low-to-high" LOS values because the code uses order='n
 
 plot(gr1)
 
-A helpful option when examining group differences is to use the Empirical Bayes (EB) shrinkage factor to adjust for between-group variance and differing sample sizes. In other words, estimates are pulled closer to the overall means. This can be helpful when considering outcome rates of a hospital system with hospitals of varying patient volumes. Some rates with low volumes may look 'too high' or 'too low'. EB can adjust for what is normal performance in the system and take into account low volumes that may produce extreme values.
+A helpful option when examining group differences is to use the Empirical Bayes (EB) shrinkage factor to adjust for between-group variance and differing sample sizes. In other words, estimates are pulled closer to the "average" which is often near the adjusted group level median. This can be helpful when considering outcome rates of a hospital system with hospitals of varying patient volumes. Some rates with low volumes may look 'too high' or 'too low'. EB can adjust for what is normal performance in the system and take into account low volumes that may produce extreme values.
 
-Below is an example of 'shrinkage'. We see the length of stay estimates are shrunken towards the mean. This becomes more and more useful as the number of groups increase. With very high number of cases per group, the level of shrinkage is less.
+Below is an example of 'shrinkage'. We see the length of stay estimates are shrunken towards the average. This becomes more and more useful as the number of groups increase. With very high number of cases per group, the level of shrinkage is less. Results show estimates similar to other packages such as lme4.
 
 ```{r plotEB1, fig.dim = c(6, 4.5)}
 plot(x=gr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red", overall=TRUE,
      ocol="gray", cex=2, cex.axis=1, cex.lab=1.1, cex.text=2, cex.main=1.25)
 ```
 
-You'll notice there is naturally no overall confidence band because it doesn't apply to the group level confidence intervals which apply to the shrunken point estimates. The solid triangles represent the shrunken point estimates and the hollow triangles indicate the observed means. This is a shrinkage plot because the comparison of the triangles allows us to see the level of shrinkage based on the Empirical Bayes results.
+You'll notice there is naturally no overall confidence band because use shrunken point estimates. The solid triangles represent the shrunken point estimates and the hollow triangles indicate the observed means. This is a shrinkage plot because the comparison of the triangles allows us to see the level of shrinkage based on the Empirical Bayes results.
 
 And now for an example for binary outcomes.
 
@@ -792,7 +792,9 @@ Another helpful use of this graph is to show when predictors are not important. 
 
 <br>
 
-## 9. target: Shows the level of projected growth, in a straight line, to achieve targets. Helps decision-makers see the projected growth as well as the level needed to make-up for under-performing achievement. In other words, we can figure out how much we need to imrprove in the remaining months to reach our target.
+## 9. target
+
+Shows the level of projected growth, in a straight line, to achieve targets. Helps decision-makers see the projected growth as well as the level needed to make-up for under-performing achievement. In other words, we can figure out how much we need to imrprove in the remaining months to reach our target.
 
 Let's take at how we are doing in reaching an average of 100 flu vaccinations by the end of the year and including our most recent 3 months of data. We see we are under-performing, how do we catch up?
 
@@ -807,10 +809,10 @@ print(fluGoalCurrent[c("Projected", "Adjusted")])
 Let us take a look at the projected and adjusted values in a graph.
 
 ```{r plottarget1, fig.dim = c(8.5, 6.25)}
-plot(fluGoalCurrent, digits= 3)
+plot(fluGoalCurrent, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
 ```
 
-We'll need to get  116 flu vaccinations in each of the remaining months lets us hit the target of an average of 100 vaccinations by the end of the year.
+We'll need to get  116 flu vaccinations in each of the remaining months to hit the target of an average of 100 vaccinations by the end of the year.
 
 <br>
 

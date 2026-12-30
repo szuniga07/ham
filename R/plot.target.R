@@ -27,18 +27,18 @@
 #' @examples
 #' # Projected targets to achieve a clinic's 100 flu vaccinations in 12 months
 #' fluGoalFuture <- target(x = 100, y = 50, z = NULL, time = 12)
-#' plot(fluGoalFuture, digits= 3)  #straight line projections to 100 target
+#' plot(fluGoalFuture, digits= 1)  #straight line projections to 100 target
 #'
 #' # Projected targets to achieve goal after 3 months, how do we catch up?
 #' fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
 #' # after 3 months, we are under-performing but achieving 116 flu vaccinations
 #' # in each of the remaining months lets us hit the target of an average of
 #' # 100 vaccinations by the end of the year.
-#' plot(fluGoalCurrent, digits= 3)
+#' plot(fluGoalCurrent, digits= 1)
 #'
 #' # Projected targets to achieve reduced SSIs to a monthly average of 10
 #' fluGoalSSI <- target(x = 10, y = 40, z = c(41, 40, 38), time = 12)
-#' plot(fluGoalSSI, digits= 3)
+#' plot(fluGoalSSI, digits= 1)
 
 plot.target <- function(x, y=NULL, xlab = "Time", ylab = "Target",
                         main = "Projected Scores", col = c("skyblue", "red"),

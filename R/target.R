@@ -1,8 +1,9 @@
-#' Calculates rates needed to reach a desired target within a time period.
+#' Calculates rates needed to reach a desired target over a selected time period.
 #'
-#' Set a target and the time period needed to achieve the target within that time period.
-#' Allows one to update the projections with current data and to determine the average needed
-#' for each of the remaining periods to achieve the ultimate target.
+#' Set a target that represents a desired average level of achievement and the time period needed to achieve it
+#' (e.g., average infection rate after 12 months) to calculate the projected path. This represents cumulative values
+#' (e.g., "rolling 12 months"). Allows one to update the projections with current data and to determine the
+#' average needed for each of the remaining periods to achieve the ultimate target.
 #'
 #' @param x a single element numeric vector that is the target level.
 #' @param y a single element numeric vector that is the baseline level.
@@ -10,23 +11,24 @@
 #' @param time a single element numeric vector for the duration of periods for the time to reach the target (e.g., 12 = 12 months).
 #'
 #' @return a list object with the 'Projected' values that represents the average we need to meet an equally spaced incremental
-#' increase to the target. 'Adjusted' values that allows us to update the Projected values with current data and future mean needed
+#' increase to the target. 'Adjusted' values that allows us to update the Projected values with current data and a future mean needed
 #' to stay on track to meet the target. If we are under-performing, the future mean needed gives us a target to at least meet each of
-#' the remaining periods to reach the target.
+#' the remaining periods to reach the target. Each Adjusted value represents the future mean if we attain the "future mean needed" in
+#' subsequent periods.
 #' @export
 #'
 #' @seealso [plot.target()] for a plot of the 'target' class object.
 #'
 #' @examples
-#' # Projected targets to achieve a clinic's 100 flu vacinations in 12 months
+#' # Projected targets to achieve a clinic's 100 flu vaccinations in 12 months
 #' fluGoalFuture <- target(x = 100, y = 50, z = NULL, time = 12)
 #' # shows our average value needed each month to meet a straight line target
 #' print(fluGoalFuture$Projected)
 #'
 #' # Projected targets to achieve goal after 3 months, how do we catch up?
 #' fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
-#' # after 3 months, we are underperforming but if we achieve 116 flu vaccinations
-#' # per month, we can hit the target of average 100 vaccinations. The 'Adjusted'
+#' # after 3 months, we are under-performing but if we achieve 116 flu vaccinations
+#' # per month, we can hit the target of an average of 100 vaccinations. The 'Adjusted'
 #' # data shows our year-to-date average gradually increasing to 100.
 #' print(fluGoalCurrent[c("Projected", "Adjusted")])
 #'

@@ -63,7 +63,7 @@
 #' cex=1, cex.axis=1, cex.lab=1, cex.text=2,
 #' cex.main=1.25, name=TRUE, adj.alpha=.2)
 #'
-#' # Empirical Bayes shrinkage graph, estimates pulled towards the overall mean
+#' # Empirical Bayes shrinkage graph, estimates pulled towards the adjusted "average"
 #' # solid triangles are shrunken values, hollow triangles are observed means
 #' plot(x=gr1, y="eb", order="numeric", lwd=4, gcol= "blue", pcol="red",
 #' overall=TRUE, ocol="gray", tcol="green", tgt=4.5, cex=2, cex.axis=1,
