@@ -218,10 +218,11 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
   if (is.null(sub)) {
     sub <- if (length(obj_list) == 2) crossover_rate_text else ""
   }
-
+#kermit
   plot(
     sched1$rate, sched1$npv,
-    type = "l", lwd = lwd, col = colors[1],
+#    type = "l", lwd = lwd, col = colors[1],
+    type = "n", lwd = lwd, col = colors[1],
     xlim = xlim, ylim = ylim, xlab = "", ylab = ylab, main = main,
     cex = cex, cex.axis = cex.axis, cex.lab = cex.lab, cex.main = cex.main,
     cex.sub = cex.sub, sub = sub, axes = FALSE, ...
@@ -231,6 +232,7 @@ plot.npv <- function(x, y = NULL, main = "NPV Profile", sub = NULL,
   axis(2, at = pretty(all_npvs), labels = y.axis, cex.axis = cex.axis)
   grid(col = "gray85", lty = "dotted")
   abline(h = 0, col = "gray40", lty = 2)
+  lines(sched1$rate, sched1$npv, lwd = lwd, col = colors[1])
 
   # Add second curve if 2 objects were provided
   if (length(obj_list) == 2) {

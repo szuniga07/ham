@@ -62,7 +62,7 @@ This vignette will introduce ham's features in the following functions:
 * npv: Calculates financial summary values such as the net present value, present value, internal rate of return, crossover rate, and the payback period.
 
 * maxb: Identifies the maximum and minimum beta coefficients from the equivalent of a simple linear regression. This is to help decision makers understand the ultimate level
-of change based on current data.
+of change based on current data (i.e., identify the ceiling and floor).
 
 * target: Shows the level of projected growth, in a straight line, to achieve targets. Helps decision-makers see the projected growth as well as the level needed to make-up for under-performing achievement. In other words, we can figure out how much we need to imrprove in the remaining months to reach our target.
 
@@ -758,7 +758,7 @@ A very helpful number to know is the maximum and minimum beta coefficients from 
 
 By using maxb() results, we can calculate the intercept and regression slope we would expect from perfectly correlated data (positively or negatively) when there is one predictor and one outcome variable.  
 
-The purpose is to help decision-makers understand what is the total amount of change in an outcome we can possibly expect. This will help manage reasonable expectations, for example, the amount of expected health outcome change over time. maxb() produces slope coefficient values that are furthest from 0 (negative or positive) because a slope of 0 indicates no effect.
+The purpose is to help decision-makers understand what is the total amount of change in an outcome we can possibly expect (i.e., identify the ceiling and floor). This will help manage reasonable expectations, for example, the amount of expected health outcome change over time. maxb() produces slope coefficient values that are furthest from 0 (negative or positive) because a slope of 0 indicates no effect.
 
 Below is an example of hospital length of stay predicted by patient satisfaction survey results. Our executives believe 1 fewer day in length of stay (LOS) can increase survey scores by 1 point so they prepare to task hospital staff with the goal of substantially lower LOS. Is that possible?
 
@@ -782,8 +782,7 @@ This helps execs set realistic goals. Based on 'maxBeta', we would say that even
 # plot(maxb(survey ~ los, hosprog))
 
 # We'll add some more detail
-plot(maxb(survey ~ los, hosprog), add.trend=TRUE, 
-     add.legend="topleft", cex.legend=1.4)
+plot(maxb(survey ~ los, hosprog), add.trend=TRUE, col=c("skyblue", "orange"), lwd=7, add.legend="topleft", cex.legend=1.4)
 ```
 
 Notice that the regression results fit within the ranges found in maxb(), according to the level of correlation in the data. The executives feel that the negative coefficient for 'los' can be reversed with improved clinical effort and the maxb() results will shed light on this topic. As we can see in the regression line, our current process is very far away from the ideal for increased patient survey scores. In fact, we would need to change our slope by about 0.70 to meet the optimal trend.
@@ -826,11 +825,10 @@ print(fluGoalSSI[c("Projected", "Incremental")])  #shows the projected path
 ```
 
 However, the Incremental values show we would need to achieve negative values to
-achieve a gradual level of improvement. If negative values are impossible, we would need a
-rapid drop, this is helpful to know if we need an immediate shift when designing an intervention program.
+achieve a gradual level of improvement. If negative values are impossible, we would need a rapid drop, this is helpful to know if we need an immediate shift when designing an intervention program. In other words, with regards to the trend line, we need an intervention that makes strong changes in the 'level' as well as the 'trend'.
 
 ```{r plottarget2, fig.dim = c(8.5, 6.25)}
-plot(fluGoalSSI, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
+plot(fluGoalSSI, digits= 1, col=c("magenta", "springgreen"), label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
 ```
 
 If we have an intervention program that can shift performance substantially after the 3rd month, this could work and potentially follow the same path as what we see in the 'Adjusted' curve.

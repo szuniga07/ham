@@ -6,6 +6,7 @@
 #' @param ylab a vector label for the y-axis.
 #' @param main the main title of the plot.
 #' @param col a 1 or 2 element character vector to specify the line color. Defaults to, if nothing selected, c("blue", "red").
+#' @param lwd select the line width. Default is 5.
 #' @param label a vector of unique character or numeric values that makes up x-axis values to replace the current values.
 #' Must have equal lengths for unique x.axis values and replaced values (i.e., nrow(x)). Default is NULL.
 #' @param cex A numerical value giving the amount by which plotting text and symbols should be magnified relative to the default of 1.
@@ -42,7 +43,7 @@
 
 plot.target <- function(x, y=NULL, xlab = "Time", ylab = "Target",
                         main = "Projected Scores", col = c("skyblue", "red"),
-                        label = NULL, cex.axis = 1, cex.lab = 1,
+                        lwd= 5, label = NULL, cex.axis = 1, cex.lab = 1,
                         cex.legend = 1.5, cex.main = 2, digits = 2, ...) {
   if (any(class(x) == "target") == FALSE) {stop("Error: Expecting target class object." )}
   target <- attr(x, "target")
@@ -88,7 +89,7 @@ plot.target <- function(x, y=NULL, xlab = "Time", ylab = "Target",
   plot(months, proj_path,
        main = main, sub = sub_title,
        cex.sub = 1.5, cex.main = cex.main, cex.lab = cex.lab,
-       type = "l", col = proj_col, lty = 2, lwd = 5,
+       type = "l", col = proj_col, lty = 2, lwd = lwd,
        xlab = "", ylab = ylab, axes = FALSE,
        ylim = c(min(y_range) - y_pad, max(y_range) + y_pad))
 
@@ -110,7 +111,7 @@ plot.target <- function(x, y=NULL, xlab = "Time", ylab = "Target",
 
   # Draw Adjusted line, label, divider, and full legend only when z is provided
   if (has_z) {
-    lines(months, final_vals, col = adj_col, lwd = 5)
+    lines(months, final_vals, col = adj_col, lwd = lwd)
     points(months, final_vals, pch = 16)
     text(months, final_vals, round(final_vals, digits), pos = adj_pos, cex = 1.5)
 

@@ -180,7 +180,7 @@ if nothing selected.}
 
 \item{pcol}{a single or multiple element character vector to specify the point color(s).
 When Bayesian estimates and observed values are present, the first colors are Bayesian estimates
-while the last colors are observed values. Defaults to, if nothing selected, 'gray'.}
+while the last colors are observed values. Defaults to, if nothing selected, 'black'.}
 
 \item{xpt}{a numeric vector of single or multiple values that indicate placement of points (+) on the
 x-axis when y='check'. This is intended for the graphs with predictive checks on Bayesian estimation

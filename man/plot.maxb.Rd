@@ -10,6 +10,8 @@
   xlab = "x",
   ylab = "y",
   main = NULL,
+  col = c("blue", "red"),
+  lwd = 5,
   add.trend = FALSE,
   add.legend = "top",
   cex.legend = 1.5,
@@ -27,6 +29,10 @@
 \item{ylab}{character vector name for y. Default is 'y'.}
 
 \item{main}{overall title for the plot, default is NULL.}
+
+\item{col}{a 1 or 2 element character vector to specify the line color. Defaults is c("blue", "red").}
+
+\item{lwd}{select the line width of the max and min trend lines. Default is 5.}
 
 \item{add.trend}{logical TRUE or FALSE that indicates to add a simple linear regression
 trend line of y ~ x to compare with the maximum and minimum trend lines. Default is FALSE.}
@@ -61,8 +67,9 @@ intercepts and high slopes with high intercepts and low slopes.
 # Hospital length of stay predicting patient satisfaction survey
 # The plot helps leaders set realistic goals, 1 point is too high of a goal (see B1)
 plot(maxb(survey ~ los, hosprog))
+
 # with additional options
-plot(maxb(survey ~ los, hosprog),
+plot(maxb(survey ~ los, hosprog), col=c("skyblue", "orange"), lwd=7,
 add.trend=TRUE, add.legend="topleft", cex.legend=3)
 
 }

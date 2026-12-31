@@ -20,8 +20,8 @@ absolute values of both are identical. The intercepts = mean(y) +/- (sd(y) / sd(
 \description{
 Calculates the equivalent of a simple linear regression's intercept and slope that we would expect from perfectly correlated numerical data
 (positively or negatively) when there is one predictor and one outcome variable (using listwise deletion). The purpose is to help decision-makers
-understand what is the extent of change in an outcome we could possibly expect. This will help manage expectations, for example, the realistic
-amount of expected health outcome change over time. Produces slope coefficient values that are furthest from 0 (negative or positive) because a slope
+understand what is the extent of change in an outcome we could possibly expect given the current data. This will help manage expectations, for example, the realistic
+amount of expected health outcome change over time (i.e., the ceiling and floor). Produces slope coefficient values that are furthest from 0 (negative or positive) because a slope
 of 0 indicates 'minimal' or no effect while the minimum effect represents the value when there is a perfect negative correlation. This may also help
 with Bayesian estimation when calculating the ranges of distributions for intercept and slope parameters.
 }

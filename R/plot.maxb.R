@@ -15,6 +15,8 @@
 #' @param xlab character vector name for x. Default is 'x'.
 #' @param ylab character vector name for y. Default is 'y'.
 #' @param main overall title for the plot, default is NULL.
+#' @param col a 1 or 2 element character vector to specify the line color. Defaults is c("blue", "red").
+#' @param lwd select the line width of the max and min trend lines. Default is 5.
 #' @param add.trend logical TRUE or FALSE that indicates to add a simple linear regression
 #' trend line of y ~ x to compare with the maximum and minimum trend lines. Default is FALSE.
 #' @param add.legend single character element to add a legend by selecting the location as "bottomright", "bottom", "bottomleft", "left", "topleft", "top", "topright", "right", "center". Default is "top".
@@ -41,13 +43,14 @@
 #' # Hospital length of stay predicting patient satisfaction survey
 #' # The plot helps leaders set realistic goals, 1 point is too high of a goal (see B1)
 #' plot(maxb(survey ~ los, hosprog))
+#'
 #' # with additional options
-#' plot(maxb(survey ~ los, hosprog),
+#' plot(maxb(survey ~ los, hosprog), col=c("skyblue", "orange"), lwd=7,
 #' add.trend=TRUE, add.legend="topleft", cex.legend=3)
 #'
 
-plot.maxb <- function(x, y=NULL, xlab = "x", ylab = "y", main= NULL, add.trend=FALSE,
-                      add.legend= "top", cex.legend= 1.5, digits= 3, ...) {
+plot.maxb <- function(x, y=NULL, xlab = "x", ylab = "y", main= NULL, col=c("blue","red"), lwd=5,
+                      add.trend=FALSE, add.legend= "top", cex.legend= 1.5, digits= 3, ...) {
 
   if (any(class(x) == "maxb") == FALSE) {stop("Error: Expecting maxb class object." )}
 
@@ -84,16 +87,16 @@ plot.maxb <- function(x, y=NULL, xlab = "x", ylab = "y", main= NULL, add.trend=F
   segments(
     x0 = x$rangeX[1], y0 = lh_Y[1],
     x1 = x$rangeX[2], y1 = lh_Y[2],
-    col = "blue",
-    lwd = 7
+    col = head(col, 1),
+    lwd = lwd
   )
 
-  # Draw Line 1: low intercept, high slope
+  # Draw Line 2: high intercept, low slope
   segments(
     x0 = x$rangeX[1], y0 = hl_Y[1],
     x1 = x$rangeX[2], y1 = hl_Y[2],
-    col = "red",
-    lwd = 7
+    col = tail(col, 1),
+    lwd = lwd
   )
 
   # Add regression line
@@ -104,13 +107,13 @@ plot.maxb <- function(x, y=NULL, xlab = "x", ylab = "y", main= NULL, add.trend=F
                             paste0("Regression (B0= ", signif(x$model[[1]][1], digits =digits), ", B1= ",
                                    signif(x$model[[1]][2], digits =digits),")"))
     legend(add.legend, legend = legend_label_names,
-           col = c("red", "blue", "black"), lwd = 4, lty = c(1,1,3), bty = "n" , cex=cex.legend)
+           col = c(tail(col, 1), head(col, 1), "black"), lwd = 4, lty = c(1,1,3), bty = "n" , cex=cex.legend)
   }
   if(add.trend== FALSE) {
     legend_label_names <- c(paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"),
                             paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"))
     legend(add.legend, legend = legend_label_names,
-           col = c("red", "blue"), lwd = 4, lty = 1, bty = "n" , cex=cex.legend)
+           col = c(tail(col, 1), head(col, 1)), lwd = 4, lty = 1, bty = "n" , cex=cex.legend)
   }
 
 }

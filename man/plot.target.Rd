@@ -11,6 +11,7 @@
   ylab = "Target",
   main = "Projected Scores",
   col = c("skyblue", "red"),
+  lwd = 5,
   label = NULL,
   cex.axis = 1,
   cex.lab = 1,
@@ -32,6 +33,8 @@
 \item{main}{the main title of the plot.}
 
 \item{col}{a 1 or 2 element character vector to specify the line color. Defaults to, if nothing selected, c("blue", "red").}
+
+\item{lwd}{select the line width. Default is 5.}
 
 \item{label}{a vector of unique character or numeric values that makes up x-axis values to replace the current values.
 Must have equal lengths for unique x.axis values and replaced values (i.e., nrow(x)). Default is NULL.}

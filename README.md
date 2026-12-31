@@ -1616,7 +1616,7 @@ New functions
 - Maximum and minimum beta coefficients: Helps show the range of
   potential improvement of a predictor variable on outcome (simple
   linear regression). This helps decision-makers understand the true
-  possibilities with maxb().
+  possibilities with maxb (i.e., identify the ceiling and floor).
 
 - Empirical Bayes shrunken estimates. A helpful option when examining
   group differences is to use the Empirical Bayes (EB) shrinkage factor
@@ -1746,7 +1746,7 @@ print(interpret(project2))
 #> Interpretations: NPV 
 #> -------------------- 
 #> The net present value (NPV) is 380,862. 
-#> It is the sum of the present value of all future cash flows 
+#> It is the sum of the present values for all future cash flows 
 #> minus the baseline investment. It's the amount the investment 
 #> will generate. We generally consider accepting financial 
 #> plans in which NPV > 0. Often, NPV results supersede IRR and 
@@ -1759,8 +1759,7 @@ print(interpret(project2))
 #> than the IRR. 
 #> 
 #> The payback period is 3.204. 
-#> It is the duration of time to payoff the initial, 
-#> baseline investment.
+#> It is the duration of time to payoff the baseline investment.
 ```
 
 <br>
@@ -1872,7 +1871,7 @@ Let us take a look at the projected and adjusted values in a graph.
 
 ``` r
 fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
-plot(fluGoalCurrent, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
+plot(fluGoalCurrent, digits= 1, lwd=7, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
 ```
 
 <img src="man/figures/README-plottarget1b-1.png" width="100%" />

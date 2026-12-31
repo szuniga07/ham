@@ -627,7 +627,7 @@ New functions
 
 * Financial Planning and Analysis: Net Present Value, Internal Rate of Return, Present Value, Payback Period, NPV Schedules, NPV Profiles, and Crossover Rate with npv().
 
-* Maximum and minimum beta coefficients: Helps show the range of potential improvement of a predictor variable on outcome (simple linear regression). This helps decision-makers understand the true possibilities with maxb().
+* Maximum and minimum beta coefficients: Helps show the range of potential improvement of a predictor variable on outcome (simple linear regression). This helps decision-makers understand the true possibilities with maxb (i.e., identify the ceiling and floor).
 
 * Empirical Bayes shrunken estimates. A helpful option when examining group differences is to use the Empirical Bayes (EB) shrinkage factor to adjust for between-group variance and differing sample sizes. In other words, estimates are pulled closer to the overall means. This can be helpful when considering outcome rates of a hospital system with hospitals of varying patient volumes. Some rates with low volumes may look 'too high' or 'too low'.
 
@@ -773,7 +773,7 @@ Let us take a look at the projected and adjusted values in a graph.
 
 ```{r plottarget1b, fig.dim = c(8.5, 6.25)}
 fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
-plot(fluGoalCurrent, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
+plot(fluGoalCurrent, digits= 1, lwd=7, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
 ```
 
 We'll need to get  116 flu vaccinations in each of the remaining months lets us hit the target of an average of 100 vaccinations by the end of the year.
