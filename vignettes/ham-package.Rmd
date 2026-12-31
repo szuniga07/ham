@@ -754,9 +754,9 @@ print(interpret(project2))
 
 ## 8. Maximum/Minimum Beta Coefficients from Simple Linear Regression
 
-A very helpful number to know is the maximum and minimum beta coefficients from a simple linear regression. Often times, executives in the hospital setting may try to use trend information routinely found in dashboards, reports, or spreadsheet software to set goals or assess progress. 
+A very helpful number to know is the maximum and minimum beta coefficients from a simple linear regression. Often times, hospital executives may try to use trend information routinely found in dashboards, reports, or spreadsheet software, to set goals or assess progress. 
 
-By using maxb() results, we can calculate the intercept and regression slope we would expect from perfectly correlated data (positively or negatively) when there is one predictor and one outcome variable. It is important to note that there is no listwise deletion like that found in lm(). Missing data is excluded in x and y separately, without regard to the pairs found in rows of data to provide flexibility. In other words, results can vary depending on missing data. 
+By using maxb() results, we can calculate the intercept and regression slope we would expect from perfectly correlated data (positively or negatively) when there is one predictor and one outcome variable.  
 
 The purpose is to help decision-makers understand what is the total amount of change in an outcome we can possibly expect. This will help manage reasonable expectations, for example, the amount of expected health outcome change over time. maxb() produces slope coefficient values that are furthest from 0 (negative or positive) because a slope of 0 indicates no effect.
 
@@ -794,7 +794,11 @@ Another helpful use of this graph is to show when predictors are not important. 
 
 ## 9. target
 
-Shows the level of projected growth, in a straight line, to achieve targets. Helps decision-makers see the projected growth as well as the level needed to make-up for under-performing achievement. In other words, we can figure out how much we need to imrprove in the remaining months to reach our target.
+We often track performance using summative or cumulative values. We sometimes refer to these as 'rolling' numbers, for example, a 'rolling 12-month average'. Or maybe we need to set targets for large units of time but we want to proactively set incremental targets (e.g., yearly targets but tracking monthly progress). And we may set targets to these summative or cumulative values. What may be less certain is the path of values that lead to targets. A straight line can be mathematically ideal so this function also provides an option to reset your course after inputting partial data (e.g., first 3 months). 
+
+The function target lets us show the level of projected growth, in a straight line, to achieve targets. And it helps decision-makers see the projected growth as well as the level needed to make-up for under-performing achievement. 
+
+In other words, we can figure out how much we need to improve in the remaining months to reach our target.
 
 Let's take at how we are doing in reaching an average of 100 flu vaccinations by the end of the year and including our most recent 3 months of data. We see we are under-performing, how do we catch up?
 
@@ -813,6 +817,23 @@ plot(fluGoalCurrent, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","
 ```
 
 We'll need to get  116 flu vaccinations in each of the remaining months to hit the target of an average of 100 vaccinations by the end of the year.
+
+This time we want to hit a lower target value. These are Projected targets to achieve reduced SSIs to a monthly average of 10.
+
+```{r target2 projections}
+fluGoalSSI <- target(x = 10, y = 40, z = c(41, 40, 38), time = 12)
+print(fluGoalSSI[c("Projected", "Incremental")])  #shows the projected path
+```
+
+However, the Incremental values show we would need to achieve negative values to
+achieve a gradual level of improvement. If negative values are impossible, we would need a
+rapid drop, this is helpful to know if we need an immediate shift when designing an intervention program.
+
+```{r plottarget2, fig.dim = c(8.5, 6.25)}
+plot(fluGoalSSI, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","9","10","11","12"))
+```
+
+If we have an intervention program that can shift performance substantially after the 3rd month, this could work and potentially follow the same path as what we see in the 'Adjusted' curve.
 
 <br>
 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/target.R
 \name{target}
 \alias{target}
-\title{Calculates rates needed to reach a desired target over a selected time period.}
+\title{Calculates rates needed to reach a desired target for cumulative values over a selected time period.}
 \usage{
 target(x, y, z = NULL, time)
 }
@@ -16,16 +16,17 @@ target(x, y, z = NULL, time)
 \item{time}{a single element numeric vector for the duration of periods for the time to reach the target (e.g., 12 = 12 months).}
 }
 \value{
-a list object with the 'Projected' values that represents the average we need to meet an equally spaced incremental
-increase to the target. 'Adjusted' values that allows us to update the Projected values with current data and a future mean needed
+a list object with the 'Projected' values that represents the average we need to meet an equally spaced
+increase to the target. 'Incremental' represents the needed individual values per period to stay on track to meet the Projected values.
+'Adjusted' values that allows us to update the Projected values with current data and a future mean needed
 to stay on track to meet the target. If we are under-performing, the future mean needed gives us a target to at least meet each of
 the remaining periods to reach the target. Each Adjusted value represents the future mean if we attain the "future mean needed" in
 subsequent periods.
 }
 \description{
 Set a target that represents a desired average level of achievement and the time period needed to achieve it
-(e.g., average infection rate after 12 months) to calculate the projected path. This represents cumulative values
-(e.g., "rolling 12 months"). Allows one to update the projections with current data and to determine the
+(e.g., average infection rate after 12 months) to calculate the projected path. This represents summative or cumulative values
+(e.g., "rolling 12 months", "yearly rate of 12 months"). Allows one to update the projections with current data and to determine the
 average needed for each of the remaining periods to achieve the ultimate target.
 }
 \examples{
@@ -39,12 +40,15 @@ fluGoalCurrent <- target(x = 100, y = 50, z = c(51, 52, 53), time = 12)
 # after 3 months, we are under-performing but if we achieve 116 flu vaccinations
 # per month, we can hit the target of an average of 100 vaccinations. The 'Adjusted'
 # data shows our year-to-date average gradually increasing to 100.
-print(fluGoalCurrent[c("Projected", "Adjusted")])
+print(fluGoalCurrent[c("Projected", "Incremental", "Adjusted")])
 
 # Projected targets to achieve reduced SSIs to a monthly average of 10.
 # This time we want to hit a lower target value.
 fluGoalSSI <- target(x = 10, y = 40, z = c(41, 40, 38), time = 12)
-print(fluGoalSSI$Projected)
+print(fluGoalSSI[c("Projected", "Incremental")])  #shows the projected path
+# However, the Incremental values show we would need to achieve negative values to
+# achieve a gradual level of improvement. If negative values are impossible, we would need a
+# rapid drop, helpful to know when designing an intervention program.
 
 }
 \seealso{
