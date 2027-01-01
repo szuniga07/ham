@@ -719,7 +719,9 @@ plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV P
      lwd=9, col=c("orange", "skyblue"), tgt=250000, tgtcol="red")
 ```
 
-The black triangle represents the location of the crossover rate when 2 NPV profiles are graphed. To learn more about the different values, we can use interpret(). We'll learn more about the intervention program.
+The black triangle represents the location of the crossover rate when 2 NPV profiles are graphed. 
+
+To learn more about the different values, we can use interpret(). We'll learn more about the intervention program.
 
 ```{r npv interpret 1b}
 # Intervention program

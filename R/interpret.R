@@ -1002,9 +1002,9 @@ interpret <- function(object, digits=NULL) {
 
   #NPV objects
   if("npv" %in% class(object) ) {
-    NPV_overall <- paste0("The net present value (NPV) is ", format(round(object$NPV, digits), big.mark = ","), ". \nIt is the sum of the present values for all future cash flows \nminus the baseline investment. It's the amount the investment \nwill generate. We generally consider accepting financial \nplans in which NPV > 0. Often, NPV results supersede IRR and \npayback period.")
-    IRR_overall <- paste0("The internal rate of return (IRR) is ",  paste0(round(object$IRR, digits)* 100, "%"), ". \nIt is the discount rate in which NPV equals 0. We generally \nwant our IRR to be larger than our financial plan's discount \nrate and accept projects with discount rates that are lower \nthan the IRR.")
-    Payback_overall <- paste0("The payback period is ", round(object$Payback, digits), ". \nIt is the duration of time to payoff the baseline investment.")
+    NPV_overall <- paste0("The net present value (NPV) is ", format(round(object$NPV, digits), big.mark = ","), ". \nIt is the sum of the present values for all future cash flows \nminus the baseline investment. It's the amount the investment \nwill generate. We generally accept financial plans in which \nNPV > 0. Often, NPV results supersede IRR and payback period.")
+    IRR_overall <- paste0("The internal rate of return (IRR) is ",  paste0(round(object$IRR, digits)* 100, "%"), ". \nIt's the discount rate in which NPV = 0. We generally accept \nfinancial plans with IRRs larger than the discount rate.")
+    Payback_overall <- paste0("The payback period is ", round(object$Payback, digits), ". \nIt's the duration of time to payoff the baseline investment.")
   }
   if (interpret_type == "npv") {
     if("npv" %in% class(object) ) {

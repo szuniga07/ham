@@ -1737,8 +1737,10 @@ plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV P
 <img src="man/figures/README-plotNPV2b-1.png" width="100%" />
 
 The black triangle represents the location of the crossover rate when 2
-NPV profiles are graphed. To learn more about the different values, we
-can use interpret(). We’ll learn more about the intervention program.
+NPV profiles are graphed.
+
+To learn more about the different values, we can use interpret(). We’ll
+learn more about the intervention program.
 
 ``` r
 # Intervention program
@@ -1748,18 +1750,15 @@ print(interpret(project2))
 #> The net present value (NPV) is 380,862. 
 #> It is the sum of the present values for all future cash flows 
 #> minus the baseline investment. It's the amount the investment 
-#> will generate. We generally consider accepting financial 
-#> plans in which NPV > 0. Often, NPV results supersede IRR and 
-#> payback period. 
+#> will generate. We generally accept financial plans in which 
+#> NPV > 0. Often, NPV results supersede IRR and payback period. 
 #> 
 #> The internal rate of return (IRR) is 30.8%. 
-#> It is the discount rate in which NPV equals 0. We generally 
-#> want our IRR to be larger than our financial plan's discount 
-#> rate and accept projects with discount rates that are lower 
-#> than the IRR. 
+#> It's the discount rate in which NPV = 0. We generally accept 
+#> financial plans with IRRs larger than the discount rate. 
 #> 
 #> The payback period is 3.204. 
-#> It is the duration of time to payoff the baseline investment.
+#> It's the duration of time to payoff the baseline investment.
 ```
 
 <br>
