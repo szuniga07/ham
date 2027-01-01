@@ -817,7 +817,7 @@ plot(fluGoalCurrent, digits= 1, label=c("Base","1","2","3","4","5","6","7","8","
 
 We'll need to get  116 flu vaccinations in each of the remaining months to hit the target of an average of 100 vaccinations by the end of the year.
 
-This time we want to hit a lower target value. These are Projected targets to achieve reduced SSIs to a monthly average of 10.
+This time we want to hit a lower target value. These are Projected targets to achieve reduced SSIs to a monthly average of 10. Notice the 'Incremental' values which show us each month's value we should achieve to stay on that projected linear path to reach the cumulative target value.
 
 ```{r target2 projections}
 fluGoalSSI <- target(x = 10, y = 40, z = c(41, 40, 38), time = 12)
