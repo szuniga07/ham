@@ -1,4 +1,4 @@
-#' Plot of trend lines using the maximum/minimum intercept and slope to show possible range in perfectly correlated data
+#' Plot of trend lines using the maximum/minimum intercept and slope to show the possible range in perfectly correlated data
 #'
 #' Plots a maxb class object. Produces a graph that places linear prediction lines based on
 #' maximum and minimum beta coefficients, calculated along the range of observed x values from
@@ -16,7 +16,7 @@
 #' @param ylab character vector name for y. Default is 'y'.
 #' @param main overall title for the plot, default is NULL.
 #' @param col a 1 or 2 element character vector to specify the line color. Defaults is c("blue", "red").
-#' @param lwd select the line width of the max and min trend lines. Default is 5.
+#' @param lwd select the line width of the max, min, and regression trend lines. Default is 5.
 #' @param add.trend logical TRUE or FALSE that indicates to add a simple linear regression
 #' trend line of y ~ x to compare with the maximum and minimum trend lines. Default is FALSE.
 #' @param add.legend single character element to add a legend by selecting the location as "bottomright", "bottom", "bottomleft", "left", "topleft", "top", "topright", "right", "center". Default is "top".
@@ -101,7 +101,7 @@ plot.maxb <- function(x, y=NULL, xlab = "x", ylab = "y", main= NULL, col=c("blue
 
   # Add regression line
   if(add.trend== TRUE) {
-    abline(x$model, col = "black", lwd = 2, lty=3)
+    abline(x$model, col = "black", lwd = lwd, lty=3)
     legend_label_names <- c(paste0("High B0 (", signif(x$maxIntercept, digits =digits),"), Low B1 (", signif(x$minBeta, digits =digits),")"),
                             paste0("Low B0 (", signif(x$minIntercept, digits =digits),"), High B1 (", signif(x$maxBeta, digits =digits),")"),
                             paste0("Regression (B0= ", signif(x$model[[1]][1], digits =digits), ", B1= ",

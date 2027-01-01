@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.maxb.R
 \name{plot.maxb}
 \alias{plot.maxb}
-\title{Plot of trend lines using the maximum/minimum intercept and slope to show possible range in perfectly correlated data}
+\title{Plot of trend lines using the maximum/minimum intercept and slope to show the possible range in perfectly correlated data}
 \usage{
 \method{plot}{maxb}(
   x,
@@ -32,7 +32,7 @@
 
 \item{col}{a 1 or 2 element character vector to specify the line color. Defaults is c("blue", "red").}
 
-\item{lwd}{select the line width of the max and min trend lines. Default is 5.}
+\item{lwd}{select the line width of the max, min, and regression trend lines. Default is 5.}
 
 \item{add.trend}{logical TRUE or FALSE that indicates to add a simple linear regression
 trend line of y ~ x to compare with the maximum and minimum trend lines. Default is FALSE.}
