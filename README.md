@@ -1734,7 +1734,7 @@ plot(x=project1, y=project2, label=c("Traditional", "Intervention"), main="NPV P
      lwd=9, col=c("orange", "skyblue"), tgt=250000, tgtcol="red")
 ```
 
-<img src="man/figures/README-plotNPV2-1.png" width="100%" />
+<img src="man/figures/README-plotNPV2b-1.png" width="100%" />
 
 The black triangle represents the location of the crossover rate when 2
 NPV profiles are graphed. To learn more about the different values, we
